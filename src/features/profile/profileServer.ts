@@ -60,7 +60,7 @@ export async function getOwnProfile(): Promise<OwnProfileResult> {
     if (!data) return { status: 'none' };
 
     const row = data as Record<string, unknown>;
-    const theme = THEME_PREFERENCES.find((t) => t === row.theme_preference) ?? 'system';
+    const theme = THEME_PREFERENCES.find((t) => t === row.theme_preference) ?? 'light';
     const avatarPath = typeof row.avatar_path === 'string' && row.avatar_path !== '' ? row.avatar_path : null;
     return {
       status: 'ok',

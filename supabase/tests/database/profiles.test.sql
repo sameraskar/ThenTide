@@ -63,7 +63,7 @@
 --     RLS suite of tasks 5.13 and 35.x, not here.
 
 begin;
-select plan(75);
+select plan(79);
 
 -- Helpers ------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -265,8 +265,8 @@ select ok(
 select is(
   (select p.kind::text || '|' || p.handle || '|' || p.display_name || '|' || p.theme_preference::text || '|' || p.demo_scope::text || '|' || (p.id = p.auth_user_id)::text
      from public.profiles p where p.id = 'a7700000-0000-0000-0000-000000000001'),
-  'user|tt77alpha|tt77alpha|system|none|true',
-  'g6 sign-up creates a kind user profile (id = auth id) with the email local part as handle and display name, theme system, scope none'
+  'user|tt77alpha|tt77alpha|light|none|true',
+  'g6 sign-up creates a kind user profile (id = auth id) with the email local part as handle and display name, theme light, scope none'
 );
 
 select is(
@@ -324,6 +324,19 @@ select is(
   pg_temp.tt77_probe_handle('a7700000-0000-0000-0000-000000000012', 'tt77abcdefghijklmnopqrstuvwxyz@tt77.example'),
   'tt77abcdefghijklmnopqrst',
   'g12 a long local part is cut to 24 characters and not truncated further'
+);
+
+select is(
+  (select p.theme_preference::text from public.profiles p where p.handle = 'tt77_p1'),
+  'light',
+  'g13 public.profiles.theme_preference defaults to light when omitted'
+);
+
+select is(
+  (select pg_get_expr(d.adbin, d.adrelid) from pg_attrdef d join pg_attribute a on a.attrelid = d.adrelid and a.attnum = d.adnum
+    where d.adrelid = 'public.profiles'::regclass and a.attname = 'theme_preference'),
+  '''light''::app.theme_preference',
+  'g14 public.profiles.theme_preference column default is light'
 );
 
 -- a. Handle uniqueness, case-insensitive (Req 2.8, 2.9) ----------------------------------------------------------------------------------------------
@@ -438,6 +451,22 @@ select is(
      from public.profiles p where p.id = 'a7700000-0000-0000-0000-000000000002'),
   'tt77beta|tt77beta|tt77 bio|dark|true',
   'b7 the valid edit changes bio and theme, keeps the omitted handle and display name, and refreshes updated_at'
+);
+
+insert into tt77_res values ('b_sys', pg_temp.tt_as('a7700000-0000-0000-0000-000000000002', 'authenticated',
+  $q$select public.update_profile(p_theme => 'system')::text$q$, true));
+select is(
+  (select pg_temp.tt_r('b_sys') ->> 'state') || ':' || (select p.theme_preference::text from public.profiles p where p.id = 'a7700000-0000-0000-0000-000000000002'),
+  'ok:system',
+  'b10 explicit system preference is saved and preserved'
+);
+
+insert into tt77_res values ('b_keep', pg_temp.tt_as('a7700000-0000-0000-0000-000000000002', 'authenticated',
+  $q$select public.update_profile(p_bio => 'tt77 bio kept')::text$q$, true));
+select is(
+  (select pg_temp.tt_r('b_keep') ->> 'state') || ':' || (select p.theme_preference::text from public.profiles p where p.id = 'a7700000-0000-0000-0000-000000000002'),
+  'ok:system',
+  'b11 subsequent profile edit omitting p_theme preserves existing system preference'
 );
 
 insert into tt77_res values ('b_anon', pg_temp.tt_as('a7700000-0000-0000-0000-000000000005', 'authenticated',

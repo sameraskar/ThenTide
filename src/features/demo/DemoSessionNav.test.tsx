@@ -5,7 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }));
-const api = vi.hoisted(() => ({ resetSandbox: vi.fn(), fastForwardSandbox: vi.fn(), getSandboxDetails: vi.fn() }));
+const api = vi.hoisted(() => ({
+  resetSandbox: vi.fn(),
+  exitSandbox: vi.fn(),
+  fastForwardSandbox: vi.fn(),
+  getSandboxDetails: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('./demoApi', () => api);
@@ -99,6 +104,57 @@ describe('DemoSessionNav reset', () => {
     fireEvent.click(screen.getByRole('button', { name: /reset sandbox/i }));
 
     await waitFor(() => expect(screen.getByText('Reset failed (test).')).toBeTruthy());
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('DemoSessionNav exit', () => {
+  it('does nothing when the visitor cancels exit confirmation', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    render(<DemoSessionNav sandboxId={OLD_ID} initialClockAt="2026-06-05T12:00:00Z" />);
+    fireEvent.click(screen.getByRole('button', { name: /exit sandbox/i }));
+
+    expect(api.exitSandbox).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it('retires sandbox, redirects with session=ended when anonymous sign-out ran, and refreshes', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    api.exitSandbox.mockResolvedValue({
+      ok: true,
+      value: { success: true, sandboxId: OLD_ID, retiredAt: '2026-11-25T12:00:00Z', sessionEnded: true },
+    });
+
+    render(<DemoSessionNav sandboxId={OLD_ID} initialClockAt="2026-06-05T12:00:00Z" />);
+    fireEvent.click(screen.getByRole('button', { name: /exit sandbox/i }));
+
+    await waitFor(() => expect(api.exitSandbox).toHaveBeenCalledWith(OLD_ID));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/demo?exited=1&session=ended'));
+    expect(router.refresh).toHaveBeenCalled();
+  });
+
+  it('redirects with session=preserved when a full signed-in user exits', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    api.exitSandbox.mockResolvedValue({
+      ok: true,
+      value: { success: true, sandboxId: OLD_ID, retiredAt: '2026-11-25T12:00:00Z', sessionEnded: false },
+    });
+
+    render(<DemoSessionNav sandboxId={OLD_ID} initialClockAt="2026-06-05T12:00:00Z" />);
+    fireEvent.click(screen.getByRole('button', { name: /exit sandbox/i }));
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/demo?exited=1&session=preserved'));
+  });
+
+  it('stays on current route and renders alert when exitSandbox fails', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    api.exitSandbox.mockResolvedValue({ ok: false, error: { message: 'Exit rejected (test).' } });
+
+    render(<DemoSessionNav sandboxId={OLD_ID} initialClockAt="2026-06-05T12:00:00Z" />);
+    fireEvent.click(screen.getByRole('button', { name: /exit sandbox/i }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Exit rejected (test).');
     expect(router.replace).not.toHaveBeenCalled();
   });
 });

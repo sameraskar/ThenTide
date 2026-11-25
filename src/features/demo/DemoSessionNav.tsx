@@ -1,17 +1,24 @@
 'use client';
 
 // src/features/demo/DemoSessionNav.tsx
-// Interactive controls header for Demo Sandbox: clock display, fast-forward, and reset
+// Interactive controls header for Demo Sandbox: clock display, fast-forward, reset, and explicit exit
 // Requirements: 20.5, 20.12, 20.13, 20.14, 20.16
 
 import React, { useEffect, useMemo, useState } from 'react';
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { formatLocal } from '@/domain/dates/formatting';
 import { deriveFastForwardTargets } from '@/domain/demo/fastForwardTargets';
 import { DemoBanner } from './DemoBanner';
-import { fastForwardSandbox, getSandboxDetails, resetSandbox, type SandboxDetails } from './demoApi';
+import {
+  exitSandbox,
+  fastForwardSandbox,
+  getSandboxDetails,
+  resetSandbox,
+  type SandboxDetails,
+} from './demoApi';
 
 export interface DemoSessionNavProps {
   sandboxId: string;
@@ -23,6 +30,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
   const [clockAt, setClockAt] = useState(initialClockAt);
   const [isFastForwarding, setIsFastForwarding] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [customTarget, setCustomTarget] = useState('');
   const [showCustomInput, setShowCustomInput] = useState(false);
@@ -47,6 +55,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
 
   // Format clock for display
   const clockFormatted = new Date(clockAt).toUTCString();
+  const busy = isFastForwarding || isResetting || isExiting;
 
   async function handleFastForward(targetIso: string) {
     setIsFastForwarding(true);
@@ -72,7 +81,11 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
   }
 
   async function handleReset() {
-    if (!window.confirm('Reset this sandbox to its initial template state? Added records will be removed.')) {
+    if (
+      !window.confirm(
+        'Reset Sandbox restarts this simulation from its initial template state. Any actions you simulated will be discarded. Continue?',
+      )
+    ) {
       return;
     }
 
@@ -101,6 +114,35 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
     }
   }
 
+  async function handleExit() {
+    if (
+      !window.confirm(
+        'Exit Sandbox finishes this simulation and returns you to the Demo Hub. Anonymous trial sessions will also be signed out. Continue?',
+      )
+    ) {
+      return;
+    }
+
+    setIsExiting(true);
+    setErrorMessage(null);
+
+    try {
+      const res = await exitSandbox(sandboxId);
+      if (!res.ok) {
+        setErrorMessage(res.error?.message || 'Exit failed. Your sandbox remains open.');
+        return;
+      }
+
+      const sessionState = res.value?.sessionEnded ? 'ended' : 'preserved';
+      router.replace(`/demo?exited=1&session=${sessionState}` as Route);
+      router.refresh();
+    } catch {
+      setErrorMessage('Unexpected error while exiting the sandbox.');
+    } finally {
+      setIsExiting(false);
+    }
+  }
+
   // Preset targets derived from the sandbox data (KH-17): no hard-coded dates. The database still enforces app.sandbox_ff_limit and "later than the clock".
   const targets = useMemo(
     () => (details ? deriveFastForwardTargets(details.capsules, details.events) : { eventDuring: null, eventAfter: null, opening: null }),
@@ -121,7 +163,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
             <Button
               variant="secondary"
               onClick={() => targets.eventDuring && handleFastForward(targets.eventDuring)}
-              disabled={isFastForwarding || isResetting || unavailable(targets.eventDuring)}
+              disabled={busy || unavailable(targets.eventDuring)}
               className="text-xs"
             >
               + Event During ({shortDate(targets.eventDuring)})
@@ -129,7 +171,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
             <Button
               variant="secondary"
               onClick={() => targets.eventAfter && handleFastForward(targets.eventAfter)}
-              disabled={isFastForwarding || isResetting || unavailable(targets.eventAfter)}
+              disabled={busy || unavailable(targets.eventAfter)}
               className="text-xs"
             >
               + Event After ({shortDate(targets.eventAfter)})
@@ -137,7 +179,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
             <Button
               variant="primary"
               onClick={() => targets.opening && handleFastForward(targets.opening)}
-              disabled={isFastForwarding || isResetting || unavailable(targets.opening)}
+              disabled={busy || unavailable(targets.opening)}
               className="text-xs"
             >
               ⏩ Fast-Forward to Opening ({shortDate(targets.opening)})
@@ -145,6 +187,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
             <Button
               variant="quiet"
               onClick={() => setShowCustomInput(!showCustomInput)}
+              disabled={busy}
               className="text-xs"
             >
               Custom Date…
@@ -152,20 +195,30 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="danger"
             onClick={handleReset}
-            disabled={isFastForwarding || isResetting}
+            disabled={busy}
+            title="Restart this simulation from the initial template state"
             className="text-xs"
           >
             {isResetting ? 'Resetting…' : 'Reset Sandbox'}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={handleExit}
+            disabled={busy}
+            title="Finish this simulation and return to the Demo Hub"
+            className="text-xs"
+          >
+            {isExiting ? 'Exiting…' : 'Exit Sandbox'}
           </Button>
         </div>
       </div>
 
       {showCustomInput && (
-        <div className="border-t border-border px-4 py-2 bg-surface-alt flex items-center gap-2 max-w-6xl mx-auto w-full">
+        <div className="border-t border-border px-4 py-2 bg-surface flex flex-wrap items-center gap-2 max-w-6xl mx-auto w-full">
           <label htmlFor="custom-target-input" className="text-xs text-text-muted whitespace-nowrap">
             Target ISO Date/Time:
           </label>
@@ -180,7 +233,7 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
           <Button
             variant="primary"
             onClick={() => customTarget && handleFastForward(customTarget)}
-            disabled={!customTarget || isFastForwarding}
+            disabled={!customTarget || busy}
             className="text-xs"
           >
             Apply

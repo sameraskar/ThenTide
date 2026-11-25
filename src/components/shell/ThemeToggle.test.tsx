@@ -41,7 +41,7 @@ describe('ThemeToggle and ThemePersistence (Req 2.10, 18.4)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('is a labelled radio group with System, Light and Dark, System checked by default', () => {
+  it('is a labelled radio group with System, Light and Dark, Light checked by default', () => {
     render(
       <ThemeProvider>
         <ThemeToggle />
@@ -50,7 +50,69 @@ describe('ThemeToggle and ThemePersistence (Req 2.10, 18.4)', () => {
     expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument();
     const radios = screen.getAllByRole('radio');
     expect(radios.map((r) => r.closest('label')?.textContent)).toEqual(['System', 'Light', 'Dark']);
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+  });
+
+  it('defaults first-time visitors to Light even when OS prefers dark mode', () => {
+    stubMatchMedia(true);
+    render(
+      <ThemeProvider>
+        <ThemePersistenceProvider userId={undefined}>
+          <ThemeToggle />
+        </ThemePersistenceProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    // Explicit System option still follows OS dark mode when chosen by the user
+    act(() => {
+      fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+    });
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('persists chosen theme across remounts for anonymous visitors', () => {
+    stubMatchMedia(false);
+    const { unmount } = render(
+      <ThemeProvider>
+        <ThemePersistenceProvider userId={undefined}>
+          <ThemeToggle />
+        </ThemePersistenceProvider>
+      </ThemeProvider>,
+    );
+    act(() => {
+      fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    });
+    expect(localStorage.getItem('theme')).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    unmount();
+
+    render(
+      <ThemeProvider>
+        <ThemePersistenceProvider userId={undefined}>
+          <ThemeToggle />
+        </ThemePersistenceProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('registered user without stored theme defaults to Light under OS dark mode', () => {
+    stubMatchMedia(true);
+    render(
+      <ThemeProvider>
+        <ThemePersistenceProvider userId="user-new-123" initialTheme={undefined}>
+          <ThemeToggle />
+        </ThemePersistenceProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(profileApi.updateProfile).not.toHaveBeenCalled();
   });
 
   it('applies the chosen theme to <html data-theme> without a reload', () => {

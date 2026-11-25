@@ -47,7 +47,7 @@ export function ThemeToggle({ className, onSelect, disablePersist }: ThemeToggle
   const { canPersist, saveTheme } = useThemePersistence();
   const mounted = useMounted();
   const name = useId();
-  const current: ThemePreference | null = mounted ? (isPreference(theme) ? theme : 'system') : null;
+  const current: ThemePreference | null = mounted ? (isPreference(theme) ? theme : 'light') : null;
 
   return (
     <fieldset className={cx('min-w-0', className)} aria-busy={mounted ? undefined : true} data-mounted={mounted ? 'true' : 'false'}>

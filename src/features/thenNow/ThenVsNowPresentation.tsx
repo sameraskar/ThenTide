@@ -3,7 +3,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -14,12 +14,18 @@ import { addReflection, type PresentationData } from './thenNowApi';
 interface ThenVsNowPresentationProps {
   presentation: PresentationData;
   onReflectionAdded?: () => void;
+  /** When true (e.g. read-only Showcase or anonymous sandbox operator), hides the reflection composer. */
+  readOnly?: boolean;
+  readOnlyNote?: string;
 }
 
 export function ThenVsNowPresentation({
   presentation,
   onReflectionAdded,
+  readOnly = false,
+  readOnlyNote,
 }: ThenVsNowPresentationProps) {
+  const reflectionId = useId();
   const [reflectionText, setReflectionText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [reflectionError, setReflectionError] = useState<string | null>(null);
@@ -131,7 +137,7 @@ export function ThenVsNowPresentation({
             )}
             {then.source_card.commentary && (
               <p className="text-xs text-zinc-600 dark:text-zinc-300 mt-2 italic">
-                "{then.source_card.commentary}"
+                &ldquo;{then.source_card.commentary}&rdquo;
               </p>
             )}
           </div>
@@ -220,7 +226,7 @@ export function ThenVsNowPresentation({
             4. Different perspectives
           </Heading>
           <Badge tone="accent" className="text-[10px] uppercase font-bold tracking-wider">
-            Curated & Cited
+            Curated &amp; Cited
           </Badge>
         </div>
 
@@ -307,37 +313,45 @@ export function ThenVsNowPresentation({
           </p>
         )}
 
-        {/* Reflection Composer */}
-        <form onSubmit={handleAddReflection} className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
-          <label htmlFor="reflection" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
-            Add your present-day reflection
-          </label>
-          <textarea
-            id="reflection"
-            value={reflectionText}
-            onChange={(e) => setReflectionText(e.target.value)}
-            disabled={submitting}
-            maxLength={5000}
-            rows={3}
-            placeholder="Write how your perspective changed over time (1 to 5,000 characters)..."
-            className="w-full text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-400">
-              {reflectionText.length}/5,000 characters
-            </span>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={submitting || reflectionText.trim().length === 0}
-            >
-              {submitting ? 'Saving...' : 'Add Reflection'}
-            </Button>
-          </div>
-          {reflectionError && (
-            <p className="text-xs text-red-600 dark:text-red-400">{reflectionError}</p>
-          )}
-        </form>
+        {readOnly ? (
+          readOnlyNote && (
+            <p className="pt-3 border-t border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500 dark:text-zinc-400 italic">
+              {readOnlyNote}
+            </p>
+          )
+        ) : (
+          /* Reflection Composer */
+          <form onSubmit={handleAddReflection} className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+            <label htmlFor={reflectionId} className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider">
+              Add your present-day reflection
+            </label>
+            <textarea
+              id={reflectionId}
+              value={reflectionText}
+              onChange={(e) => setReflectionText(e.target.value)}
+              disabled={submitting}
+              maxLength={5000}
+              rows={3}
+              placeholder="Write how your perspective changed over time (1 to 5,000 characters)..."
+              className="w-full text-sm rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 p-2 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-zinc-400">
+                {reflectionText.length}/5,000 characters
+              </span>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={submitting || reflectionText.trim().length === 0}
+              >
+                {submitting ? 'Saving...' : 'Add Reflection'}
+              </Button>
+            </div>
+            {reflectionError && (
+              <p className="text-xs text-red-600 dark:text-red-400">{reflectionError}</p>
+            )}
+          </form>
+        )}
       </Card>
     </div>
   );

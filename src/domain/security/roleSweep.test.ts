@@ -24,6 +24,7 @@ export const CANONICAL_PUBLIC_RPCS: RpcAuthorizationEntry[] = [
   { name: 'demo_start', tier: 'PUBLIC', description: 'Start an anonymous demo sandbox' },
   { name: 'demo_fast_forward', tier: 'DEMO_OPERATOR', description: 'Fast forward demo clock in owned sandbox' },
   { name: 'demo_reset', tier: 'DEMO_OPERATOR', description: 'Reset demo sandbox state' },
+  { name: 'demo_exit', tier: 'DEMO_OPERATOR', description: 'Explicitly retire owned demo sandbox' },
   { name: 'demo_simulate_accept', tier: 'DEMO_OPERATOR', description: 'Simulate member acceptance in demo sandbox' },
   { name: 'demo_simulate_vote', tier: 'DEMO_OPERATOR', description: 'Simulate early open vote in demo sandbox' },
   { name: 'get_demo_session', tier: 'DEMO_OPERATOR', description: 'Read the dashboard state (clock, capsules with effective status, events) of the owned active sandbox' },

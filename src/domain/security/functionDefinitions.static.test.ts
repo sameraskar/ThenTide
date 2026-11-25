@@ -125,13 +125,14 @@ const DOCUMENTED_REPLACEMENTS: Record<string, [string, string]> = {
  * applied and must not be edited, so no "REPLACED by" note is required there; the corrective file must name the replaced migration and the function.
  */
 const CORRECTIVE_REPLACEMENTS: Record<string, string[]> = {
-  'app.on_auth_user_created()': ['0007', '0032'],
+  'app.on_auth_user_created()': ['0007', '0032', '0047'],
   'public.create_personal_capsule(text, text, app.filling_window, app.opening_horizon, uuid)': ['0009', '0033', '0035'],
   'public.get_capsule_overview(uuid)': ['0015', '0033'],
   'public.vote_early_open_request(uuid, app.vote_decision)': ['0017', '0034'],
   'public.get_early_open_status(uuid)': ['0017', '0034'],
   'public.cancel_capsule(uuid)': ['0016', '0036', '0041'],
   'public.list_my_group_capsules()': ['0040', '0043'],
+  'app.materialize_sandbox(uuid)': ['0028', '0045', '0046'],
 };
 
 /** Qualified names that legitimately have more than one live overload (none today). */

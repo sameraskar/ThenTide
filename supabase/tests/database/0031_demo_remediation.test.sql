@@ -9,7 +9,7 @@
 --   * The suite runs as the migration role (postgres): demo_seed needs session_user postgres or supabase_admin, and the fixtures write tables that API roles cannot write.
 --   * auth.users accepts a minimal row (id, is_anonymous); profiles.auth_user_id references auth.users(id). demo_start writes a demo_operator profile whose handle is
 --     'demo_' || first 8 characters of the user id, so every fixture user id below starts with a different 8-character prefix.
---   * Follow-up 2026-11-22 (KH-9): app.clone_template_into_sandbox was rewritten against the real schema (0002, 0003, 0020, 0026); section F asserts the cloned row count of every\n--     cloned table against the template count, the copied contract canonical text, the complete roster snapshot set and the operator mapping. Not cloned (no assertion):\n--     media_assets, notifications, event_posts, event_sources, event_follows, source_cards, AI tables, reports, annual records.\n--   * The template 'thentide-v1' is created here (demo_start loads it by that id); no seed file is applied. It holds one personal template capsule and one sealed group template capsule with a full child set (plus, at the end,
+--   * Follow-up 2026-11-22 (KH-9): app.clone_template_into_sandbox was rewritten against the real schema (0002, 0003, 0020, 0026); section F asserts the cloned row count of every\n--     cloned table against the template count, the copied contract canonical text, the complete roster snapshot set and the operator mapping. Not cloned (no assertion):\n--     media_assets, notifications, event_posts, event_sources, event_follows, source_cards, AI tables, reports, annual records.\n--   * The template 'thentide-v1' is inserted with ON CONFLICT (id) DO NOTHING so a pre-seeded canonical template is preserved intact, and template fixtures/assertions resolve its operator_placeholder_id via pg_temp.tt_ph(). It adds one personal template capsule and one sealed group template capsule with a full child set (plus, at the end,
 --     a capsule titled TT31_FAIL that makes a BEFORE INSERT test trigger raise, to force a clone failure inside demo_reset).
 --   * Identity is impersonated with request.jwt.claims (pg_temp.tt_login), the worker with {"role":"service_role"} (pg_temp.tt_service_role), as in triggers.test.sql.
 --
@@ -83,6 +83,7 @@ $fn$;
 
 create temp table tt_state (k text primary key, v jsonb) on commit drop;
 create function pg_temp.tt_sb(p_k text) returns uuid language sql as $fn$ select (v ->> 'sandbox_id')::uuid from tt_state where k = p_k $fn$;
+create function pg_temp.tt_ph() returns uuid language sql stable as $fn$ select operator_placeholder_id from public.demo_templates where id = 'thentide-v1' $fn$;
 
 -- Fixtures (not assertions) ------------------------------------------------------------------------------------------------------------------------
 
@@ -101,10 +102,12 @@ do $$ begin perform private.enable_exception('demo_seed'); end $$;
 insert into public.profiles (id, kind, handle, display_name, demo_scope) values
   ('a0310000-0000-0000-0000-0000000000f1', 'demo_persona', 'tt31_placeholder', 'Placeholder', 'template');
 insert into public.demo_templates (id, initial_clock_at, is_active, operator_placeholder_id) values
-  ('tt31', '2030-01-01 00:00:00+00', true, 'a0310000-0000-0000-0000-0000000000f1'),
-  ('thentide-v1', '2030-01-01 00:00:00+00', true, 'a0310000-0000-0000-0000-0000000000f1');
+  ('tt31', '2030-01-01 00:00:00+00', true, 'a0310000-0000-0000-0000-0000000000f1');
+insert into public.demo_templates (id, initial_clock_at, is_active, operator_placeholder_id) values
+  ('thentide-v1', '2030-01-01 00:00:00+00', true, 'a0310000-0000-0000-0000-0000000000f1')
+on conflict (id) do nothing;
 insert into public.capsules (id, kind, owner_id, title, status, visibility, filling_window, opening_horizon, sealing_deadline, sealed_at, opens_at, in_force_version, demo_scope, sandbox_id) values
-  ('c0310000-0000-0000-0000-000000000001', 'personal', 'a0310000-0000-0000-0000-0000000000f1', 'TT31 template capsule', 'FILLING', 'PRIVATE', 'P7D', 'P6M', '2031-03-01 12:00:00+00', null, null, null, 'template', null);
+  ('c0310000-0000-0000-0000-000000000001', 'personal', pg_temp.tt_ph(), 'TT31 template capsule', 'FILLING', 'PRIVATE', 'P7D', 'P6M', '2031-03-01 12:00:00+00', null, null, null, 'template', null);
 
 -- A sealed GROUP template capsule with a full child set: a shared persona (scope showcase, as in the real seed), contract version (canonical text from the same function as trigger tt10), acceptances, invitation (linked from a
 -- member), members, roster snapshots (frozen_at = sealed_at, one per member), early-open request and vote, contribution, payload, reflection, presentation, event and record.
@@ -115,24 +118,24 @@ insert into public.events (id, slug, title, category, starts_at, ends_at, predic
 insert into public.event_records (id, event_id, author_id, kind, prediction_subkind, body, snapshot_phase, demo_scope) values
   ('e0310000-0000-0000-0000-000000000002', 'e0310000-0000-0000-0000-000000000001', 'a0310000-0000-0000-0000-0000000000f2', 'event_reflection', null, 'TT31 record', 'AFTER', 'template');
 insert into public.capsules (id, kind, owner_id, title, status, visibility, filling_window, opening_horizon, filling_started_at, sealing_deadline, sealed_at, opens_at, initial_opens_at, in_force_version, demo_scope, sandbox_id) values
-  ('c0310000-0000-0000-0000-000000000003', 'group', 'a0310000-0000-0000-0000-0000000000f1', 'TT31 sealed group', 'SEALED', 'GROUP_PRIVATE', 'P7D', 'P6M',
+  ('c0310000-0000-0000-0000-000000000003', 'group', pg_temp.tt_ph(), 'TT31 sealed group', 'SEALED', 'GROUP_PRIVATE', 'P7D', 'P6M',
    '2029-12-01 12:00:00+00', '2030-01-08 12:00:00+00', '2030-01-08 12:00:00+00', '2030-07-08 12:00:00+00', '2030-07-08 12:00:00+00', 1, 'template', null);
 insert into public.capsule_contract_versions (capsule_id, version_no, canonical_text, canonical_sha256, filling_window, sealing_deadline, opening_horizon, visibility, allowed_types, proposed_by, created_at, demo_scope)
 select 'c0310000-0000-0000-0000-000000000003', 1, x.txt, sha256(convert_to(x.txt, 'UTF8')), 'P7D', '2030-01-08 12:00:00+00', 'P6M', 'GROUP_PRIVATE',
-       array['text']::app.contribution_type[], 'a0310000-0000-0000-0000-0000000000f1', '2029-12-01 12:00:00+00', 'template'
+       array['text']::app.contribution_type[], pg_temp.tt_ph(), '2029-12-01 12:00:00+00', 'template'
   from (select app.contract_canonical_text(1, 'P7D'::app.filling_window, '2030-01-08 12:00:00+00'::timestamptz, 'P6M'::app.opening_horizon, 'GROUP_PRIVATE'::app.visibility,
                                           array['text']::app.contribution_type[], null) as txt) x;
 insert into public.contract_acceptances (capsule_id, version_no, user_id, accepted_at, demo_scope) values
-  ('c0310000-0000-0000-0000-000000000003', 1, 'a0310000-0000-0000-0000-0000000000f1', '2029-12-01 12:00:00+00', 'template'),
+  ('c0310000-0000-0000-0000-000000000003', 1, pg_temp.tt_ph(), '2029-12-01 12:00:00+00', 'template'),
   ('c0310000-0000-0000-0000-000000000003', 1, 'a0310000-0000-0000-0000-0000000000f2', '2029-12-02 12:00:00+00', 'template');
 insert into public.invitations (id, capsule_id, invitee_id, inviter_id, status, created_at, expires_at, responded_at, accepted_version, demo_scope) values
-  ('a0310000-0000-0000-0000-0000000000a1', 'c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f2', 'a0310000-0000-0000-0000-0000000000f1', 'ACCEPTED',
+  ('a0310000-0000-0000-0000-0000000000a1', 'c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f2', pg_temp.tt_ph(), 'ACCEPTED',
    '2029-12-01 13:00:00+00', '2029-12-10 13:00:00+00', '2029-12-02 12:00:00+00', 1, 'template');
 insert into public.capsule_members (capsule_id, user_id, accepted_version, accepted_at, is_creator, invitation_id, demo_scope) values
-  ('c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f1', 1, '2029-12-01 12:00:00+00', true, null, 'template'),
+  ('c0310000-0000-0000-0000-000000000003', pg_temp.tt_ph(), 1, '2029-12-01 12:00:00+00', true, null, 'template'),
   ('c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f2', 1, '2029-12-02 12:00:00+00', false, 'a0310000-0000-0000-0000-0000000000a1', 'template');
 insert into public.capsule_roster_snapshots (capsule_id, user_id, frozen_at, demo_scope) values
-  ('c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f1', '2030-01-08 12:00:00+00', 'template'),
+  ('c0310000-0000-0000-0000-000000000003', pg_temp.tt_ph(), '2030-01-08 12:00:00+00', 'template'),
   ('c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f2', '2030-01-08 12:00:00+00', 'template');
 insert into public.early_open_requests (id, capsule_id, requested_by, proposed_open_at, status, created_at, expires_at, demo_scope) values
   ('a0310000-0000-0000-0000-0000000000b1', 'c0310000-0000-0000-0000-000000000003', 'a0310000-0000-0000-0000-0000000000f2', '2030-02-01 12:00:00+00', 'PENDING',
@@ -144,7 +147,7 @@ insert into public.capsule_contributions (id, capsule_id, author_id, content_typ
 insert into public.contribution_payloads (contribution_id, body_text, payload_sha256, demo_scope) values
   ('a0310000-0000-0000-0000-0000000000c1', 'TT31 payload', sha256(convert_to('TT31 payload', 'UTF8')), 'template');
 insert into public.contribution_reflections (id, contribution_id, author_id, body, created_at, demo_scope) values
-  ('a0310000-0000-0000-0000-0000000000d1', 'a0310000-0000-0000-0000-0000000000c1', 'a0310000-0000-0000-0000-0000000000f1', 'TT31 reflection', '2030-07-09 12:00:00+00', 'template');
+  ('a0310000-0000-0000-0000-0000000000d1', 'a0310000-0000-0000-0000-0000000000c1', pg_temp.tt_ph(), 'TT31 reflection', '2030-07-09 12:00:00+00', 'template');
 insert into public.then_now_presentations (id, contribution_id, status, prompt_version, model, is_demo_content, demo_scope) values
   ('a0310000-0000-0000-0000-0000000000e1', 'a0310000-0000-0000-0000-0000000000c1', 'ready', 'tt31', 'tt31', true, 'template');
 
@@ -521,8 +524,8 @@ select is(
 -- F17. The template placeholder is replaced by the operator; no cloned row refers to the placeholder.
 select is(
   (select count(*) from public.capsule_members where sandbox_id = pg_temp.tt_sb('reset6') and user_id = 'a6310000-0000-0000-0000-000000000006' and is_creator)
-  - (select count(*) from public.capsule_members where demo_scope = 'template' and user_id = 'a0310000-0000-0000-0000-0000000000f1' and is_creator)
-  + (select count(*) from public.capsule_members where sandbox_id = pg_temp.tt_sb('reset6') and user_id = 'a0310000-0000-0000-0000-0000000000f1'),
+  - (select count(*) from public.capsule_members where demo_scope = 'template' and user_id = pg_temp.tt_ph() and is_creator)
+  + (select count(*) from public.capsule_members where sandbox_id = pg_temp.tt_sb('reset6') and user_id = pg_temp.tt_ph()),
   0::bigint,
   'clone: the placeholder creator becomes the operator and no cloned member row keeps the placeholder id'
 );
@@ -600,7 +603,7 @@ $fn$;
 create trigger zz_tt31_fail before insert on public.capsules for each row execute function pg_temp.tt_fail_clone();
 do $$ begin perform private.enable_exception('demo_seed'); end $$;
 insert into public.capsules (id, kind, owner_id, title, status, visibility, filling_window, opening_horizon, sealing_deadline, sealed_at, opens_at, in_force_version, demo_scope, sandbox_id) values
-  ('c0310000-0000-0000-0000-000000000002', 'personal', 'a0310000-0000-0000-0000-0000000000f1', 'TT31_FAIL', 'FILLING', 'PRIVATE', 'P7D', 'P6M', '2031-03-01 12:00:00+00', null, null, null, 'template', null);
+  ('c0310000-0000-0000-0000-000000000002', 'personal', pg_temp.tt_ph(), 'TT31_FAIL', 'FILLING', 'PRIVATE', 'P7D', 'P6M', '2031-03-01 12:00:00+00', null, null, null, 'template', null);
 do $$ begin perform private.disable_exception('demo_seed'); end $$;
 call pg_temp.tt_login('a8310000-0000-0000-0000-000000000008');
 -- C21.
@@ -684,7 +687,7 @@ select is(
   'get_demo_session: capsule objects carry only id, kind, title, status, sealing_deadline, opens_at'
 );
 select is(
-  public.get_demo_session(pg_temp.tt_sb('reset6'))::text ~ '"(body_text|payload|payload_sha256|video_url|image_description|owner_id|author_id|user_id|invitee_id|inviter_id|publish_publicly|ai_processing_consent|sandbox_id|template_id|moderation_state)"\s*:',
+  public.get_demo_session(pg_temp.tt_sb('reset6'))::text ~ '"(body_text|payload|payload_sha256|video_url|image_description|owner_id|author_id|user_id|inviter_id|publish_publicly|ai_processing_consent|sandbox_id|template_id|moderation_state)"\s*:',
   false,
   'get_demo_session: no payload, consent, owner, author or sandbox_id key anywhere in the result'
 );

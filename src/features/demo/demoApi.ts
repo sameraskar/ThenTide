@@ -151,6 +151,57 @@ export async function resetSandbox(sandboxId: string): Promise<ApiResult<ResetSa
   }
 }
 
+export interface ExitSandboxResult {
+  success: boolean;
+  sandboxId: string;
+  retiredAt: string;
+  /** True when an anonymous Auth session was signed out; false when a registered full user's session was preserved. */
+  sessionEnded: boolean;
+}
+
+/**
+ * Retires the caller's active Demo_Sandbox via public.demo_exit (never deletes records directly).
+ * If the caller holds an anonymous Supabase Auth session, ends it via signOut();
+ * registered full-user accounts keep their signed-in session intact.
+ */
+export async function exitSandbox(sandboxId: string): Promise<ApiResult<ExitSandboxResult>> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc('demo_exit', {
+      p_sandbox_id: sandboxId,
+    });
+
+    if (error) {
+      return { ok: false, error: toAppError(error) };
+    }
+
+    const res = data as {
+      success?: boolean;
+      sandbox_id?: string;
+      retired_at?: string;
+    } | null;
+
+    let sessionEnded = false;
+    const { data: userData } = await supabase.auth.getUser();
+    if (userData?.user?.is_anonymous === true) {
+      const { error: signOutError } = await supabase.auth.signOut();
+      sessionEnded = !signOutError;
+    }
+
+    return {
+      ok: true,
+      value: {
+        success: res?.success === true,
+        sandboxId: res?.sandbox_id ?? sandboxId,
+        retiredAt: res?.retired_at ?? '',
+        sessionEnded,
+      },
+    };
+  } catch (err) {
+    return { ok: false, error: toAppError(err) };
+  }
+}
+
 /**
  * Simulates invitation acceptance for a Demo_Persona (Req 20.17, 20.18, 20.19).
  */

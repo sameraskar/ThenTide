@@ -41,6 +41,7 @@ function details(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   api.getSandboxDetails.mockResolvedValue(details());
 });
 
@@ -64,6 +65,18 @@ describe('DemoSessionDashboard (KH-17)', () => {
     expect(links).toContain(`/demo/session/${SANDBOX}/capsules/${CAPSULE_FILLING}`);
     expect(links).toContain(`/demo/session/${SANDBOX}/capsules/${CAPSULE_SEALED}`);
     expect(links).toContain(`/demo/session/${SANDBOX}/events/spring-fair`);
+  });
+
+  it('displays a dismissible sandbox exploration guide and allows restoring it', async () => {
+    render(<DemoSessionDashboard sandboxId={SANDBOX} />);
+
+    expect(await screen.findByRole('heading', { name: /how to explore this sandbox/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /dismiss guide/i }));
+
+    expect(screen.queryByRole('heading', { name: /how to explore this sandbox/i })).toBeNull();
+    const restoreBtn = screen.getByRole('button', { name: /show exploration guide/i });
+    fireEvent.click(restoreBtn);
+    expect(screen.getByRole('heading', { name: /how to explore this sandbox/i })).toBeTruthy();
   });
 
   it('simulate accept calls the wrapper with the real invitation id and reloads the data', async () => {
