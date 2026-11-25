@@ -1,0 +1,28 @@
+name: Process Due Actions
+
+on:
+  # Scheduled execution is deliberately deferred until GitHub secrets and pending operations are verified (Section 8).
+  # schedule:
+  #   - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  due-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke Due_Worker Edge Function
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$WORKER_SECRET" ]; then
+            echo "Error: Required secret SUPABASE_URL or WORKER_SECRET is not configured."
+            exit 1
+          fi
+          curl --fail-with-body \
+            --max-time 120 \
+            -s \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-worker-secret: ${WORKER_SECRET}" \
+            "${SUPABASE_URL}/functions/v1/due-worker"

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {},
+  "powers": {
+    "mcpServers": {
+      "power-supabase-hosted-supabase": {
+        "url": "https://mcp.supabase.com/mcp",
+        "disabled": false
+      }
+    }
+  }
+}

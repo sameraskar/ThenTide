@@ -1,0 +1,51 @@
+-- ==============================================================================
+-- ThenTide: SQL-only Admin Assignment Example (Task 27.1)
+-- Requirements: 27.34, 27.35
+-- ==============================================================================
+--
+-- IMPORTANT SECURITY INVARIANT (Requirement 27.34, 27.35):
+-- "THE Backend SHALL assign the Admin role only through a database-side
+-- administrative operation outside the client API. IF a client request attempts
+-- to set or change an Admin role, THEN THE Backend SHALL reject the request
+-- and leave all roles unchanged."
+--
+-- The table `public.admin_users` was created in migration `0004_helpers_effective_status.sql`:
+--
+-- create table public.admin_users (
+--   user_id uuid primary key references auth.users(id) on delete cascade,
+--   granted_at timestamptz not null default now(),
+--   granted_by uuid references auth.users(id)
+-- );
+--
+-- All privileges on `public.admin_users` are revoked from public, anon, and authenticated.
+-- The function `app.is_admin()` checks whether `auth.uid()` is present in `public.admin_users`.
+--
+-- ------------------------------------------------------------------------------
+-- 1. Granting the Admin role to a user
+-- ------------------------------------------------------------------------------
+-- Replace '<TARGET_USER_UUID>' with the target user's UUID from auth.users (or public.profiles).
+-- Replace '<GRANTOR_USER_UUID>' with the administrator's UUID executing the change, or NULL.
+--
+-- INSERT INTO public.admin_users (user_id, granted_at, granted_by)
+-- VALUES ('<TARGET_USER_UUID>', now(), '<GRANTOR_USER_UUID>')
+-- ON CONFLICT (user_id) DO NOTHING;
+--
+-- ------------------------------------------------------------------------------
+-- 2. Revoking the Admin role from a user
+-- ------------------------------------------------------------------------------
+-- DELETE FROM public.admin_users
+-- WHERE user_id = '<TARGET_USER_UUID>';
+--
+-- ------------------------------------------------------------------------------
+-- 3. Listing all current administrators
+-- ------------------------------------------------------------------------------
+-- SELECT
+--   u.user_id,
+--   p.handle,
+--   p.display_name,
+--   u.granted_at,
+--   u.granted_by
+-- FROM public.admin_users u
+-- JOIN public.profiles p ON p.id = u.user_id
+-- ORDER BY u.granted_at ASC;
+--

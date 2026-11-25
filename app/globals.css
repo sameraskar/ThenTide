@@ -1,0 +1,171 @@
+@import "tailwindcss" source(none);
+@import "../src/theme/tokens.css";
+
+/* Scan only application code for class names. Automatic detection would also read scripts/ (token-lint
+   fixtures such as bg-[#...]), docs/ and .kiro/ and emit literal-colour utilities into the bundle. */
+@source "../app";
+@source "../src";
+
+/*
+ * Tailwind theme mapping (task 3.5; Req 18.1). Every value is a var() into src/theme/tokens.css, which is
+ * generated from src/theme/*.ts; no colour, font name or radius literal lives here.
+ * Naming: tokens.css uses the --tt-* prefix; Tailwind theme keys (--color-*, --font-*, --radius-*) map to
+ * them, so no custom property refers to itself. `inline` makes utilities use the var() directly, so they
+ * switch with data-theme without a rebuild. The default Tailwind palette, fonts and radii are reset so
+ * only ThenTide tokens exist (bg-surface, text-ink, border-border, font-display, rounded-card, ...).
+ * Breakpoints must be literal (media queries cannot use var()); `pnpm check:theme-css` compares them
+ * with src/theme/breakpoints.ts.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--tt-color-bg);
+  --color-surface: var(--tt-color-surface);
+  --color-surface-alt: var(--tt-color-surface-alt);
+  --color-ink: var(--tt-color-text);
+  --color-text: var(--tt-color-text);
+  --color-text-muted: var(--tt-color-text-muted);
+  --color-accent: var(--tt-color-accent);
+  --color-accent-text: var(--tt-color-accent-text);
+  --color-now: var(--tt-color-now);
+  --color-now-text: var(--tt-color-now-text);
+  --color-future: var(--tt-color-future);
+  --color-border: var(--tt-color-border);
+  --color-focus: var(--tt-color-focus);
+  --color-success: var(--tt-color-status-success);
+  --color-warning: var(--tt-color-status-warning);
+  --color-danger: var(--tt-color-status-danger);
+
+  --font-*: initial;
+  --font-display: var(--tt-font-display);
+  --font-sans: var(--tt-font-sans);
+  --font-mono: var(--tt-font-mono);
+
+  --text-display: var(--tt-text-display-size);
+  --text-display--line-height: var(--tt-text-display-line-height);
+  --text-display--font-weight: var(--tt-text-display-weight);
+  --text-title: var(--tt-text-title-size);
+  --text-title--line-height: var(--tt-text-title-line-height);
+  --text-title--font-weight: var(--tt-text-title-weight);
+  --text-heading: var(--tt-text-heading-size);
+  --text-heading--line-height: var(--tt-text-heading-line-height);
+  --text-heading--font-weight: var(--tt-text-heading-weight);
+  --text-body: var(--tt-text-body-size);
+  --text-body--line-height: var(--tt-text-body-line-height);
+  --text-body-strong: var(--tt-text-body-strong-size);
+  --text-body-strong--line-height: var(--tt-text-body-strong-line-height);
+  --text-body-strong--font-weight: var(--tt-text-body-strong-weight);
+  --text-label: var(--tt-text-label-size);
+  --text-label--line-height: var(--tt-text-label-line-height);
+  --text-label--font-weight: var(--tt-text-label-weight);
+  --text-meta: var(--tt-text-meta-size);
+  --text-meta--line-height: var(--tt-text-meta-line-height);
+
+  --radius-*: initial;
+  --radius-card: var(--tt-radius-card);
+  --radius-control: var(--tt-radius-control);
+  --radius-chip: var(--tt-radius-chip);
+
+  --shadow-*: initial;
+  --shadow-card: var(--tt-shadow-card);
+
+  --spacing-gutter-sm: var(--tt-gutter-sm);
+  --spacing-gutter-md: var(--tt-gutter-md);
+  --spacing-target: var(--tt-min-target);
+  --container-column: var(--tt-max-column);
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 600px;
+  --breakpoint-lg: 1024px;
+}
+
+/*
+ * Shell layout (task 3.8; Req 18.12, 18.13, 18.19). Heights of the sticky top bar and the fixed bottom nav,
+ * used for the content offset and for the scroll margin of focused fields. Safe-area insets come from
+ * env(safe-area-inset-*), which is non-zero only with viewport-fit=cover (app/layout.tsx viewport export).
+ */
+:root {
+  --tt-top-bar-height: 56px;
+  --tt-bottom-nav-height: 64px;
+}
+
+@utility safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility safe-px {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Room for the fixed bottom nav (plus the home-indicator inset) so no content sits behind it. */
+@utility pb-bottom-nav {
+  padding-bottom: calc(var(--tt-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+@utility h-bottom-nav {
+  height: var(--tt-bottom-nav-height);
+}
+
+@utility h-top-bar {
+  height: var(--tt-top-bar-height);
+}
+
+@utility top-top-bar {
+  top: calc(var(--tt-top-bar-height) + env(safe-area-inset-top, 0px));
+}
+
+@layer base {
+  html {
+    background-color: var(--tt-color-bg);
+    color: var(--tt-color-text);
+    font-family: var(--tt-font-sans);
+    font-size: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--tt-text-body-size);
+    line-height: var(--tt-text-body-line-height);
+    font-weight: var(--tt-text-body-weight);
+  }
+
+  /* Visible focus indicator, at least 3:1 against background and surface in both themes (Req 18.25). */
+  :focus-visible {
+    outline: 2px solid var(--tt-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* Keyboard (Req 18.19): a field scrolled into view (focus, scrollIntoView) clears the sticky top bar and
+     the fixed bottom nav. With interactive-widget=resizes-content the layout viewport shrinks when the
+     on-screen keyboard opens, so the bottom nav sits above the keyboard. */
+  input,
+  textarea,
+  select {
+    scroll-margin-block: calc(var(--tt-top-bar-height) + env(safe-area-inset-top, 0px) + 16px)
+      calc(var(--tt-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  /* In-page targets such as the skip link's #main land below the sticky top bar. */
+  [id] {
+    scroll-margin-top: calc(var(--tt-top-bar-height) + env(safe-area-inset-top, 0px));
+  }
+
+  /* Only the four approved animations exist (task 3.7); none of them run under reduced motion (Req 18.22). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

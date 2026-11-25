@@ -1,0 +1,4 @@
+allowBuilds:
+  sharp: false
+minimumReleaseAgeExclude:
+  - lucide-react@1.74.0

@@ -1,0 +1,102 @@
+# SUPERSEDED 2026-11-18: uses Docker; not permitted; never run; kept only as history.
+# DRAFT for spike S1 (task 1.2). NOT in .github/workflows on purpose; the owner/orchestrator moves it
+# there after review. CI/Docker fallback for the local Edge Runtime run (CI-EDGE-RUNTIME).
+# Runs the SSRF probe under `supabase functions serve` on a Docker-enabled runner (ubuntu-latest).
+# It never links or contacts a hosted Supabase project and uses no repository secrets.
+# Outbound network: example.com, cloudflare-dns.com, *.badssl.com (public test hosts only).
+# A local Edge Runtime result is closer to hosted than plain Deno, but is still NOT hosted validation.
+name: spike-s1-ssrf-edge-runtime
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ssrf-probe-edge-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest   # pin to the version recorded in docs/spikes/environment.md once decided
+
+      - name: Record Supabase CLI version
+        run: supabase --version | tee "$GITHUB_WORKSPACE/s1-cli-version.txt"
+
+      # Spike-only workdir: the probe is copied out of _spikes/ (underscore folders are not served as functions).
+      - name: Create spike workdir with the probe as a function
+        run: |
+          mkdir -p "$RUNNER_TEMP/s1/supabase/functions"
+          cp supabase/config.toml "$RUNNER_TEMP/s1/supabase/config.toml"
+          cp -r supabase/functions/_spikes/ssrf-probe "$RUNNER_TEMP/s1/supabase/functions/ssrf-probe"
+
+      # Same Deno tests as the local run (LOCAL-DENO, 23 + 7 TLS tests) for comparison on the runner.
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.1.10
+      - name: Run probe unit tests under plain Deno on the runner
+        working-directory: supabase/functions/_spikes/ssrf-probe
+        run: |
+          deno test --allow-net=127.0.0.1,example.com,cloudflare-dns.com --ignore=tls_live_test.ts .
+          deno test --allow-net tls_live_test.ts
+
+      # `functions serve` needs the Docker-based Edge Runtime container, not the full stack.
+      - name: Serve the probe in the local Edge Runtime
+        run: |
+          supabase functions serve ssrf-probe --no-verify-jwt --workdir "$RUNNER_TEMP/s1" > "$RUNNER_TEMP/s1-serve.log" 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:54321/functions/v1/ssrf-probe || true)
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          echo "last http code: $code"
+
+      # runProbe() reports Deno.version.deno / v8 / typescript from INSIDE the runtime, plus caps,
+      # resolveDns, DoH, pinned GET, TLS hostname/SNI and bad-certificate results.
+      - name: Invoke the probe and save the evidence
+        run: |
+          curl -sS --max-time 90 http://127.0.0.1:54321/functions/v1/ssrf-probe | tee "$GITHUB_WORKSPACE/s1-edge-runtime-probe.json"
+          echo "--- Deno.version from inside the runtime ---"
+          python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/s1-edge-runtime-probe.json'));print(d['runtime'])"
+
+      # Pass criteria (docs/spikes/s1-ssrf-pinning.md section 7) checked mechanically.
+      - name: Check pass criteria
+        continue-on-error: true   # a failure is a finding, not a pipeline failure; the artifact is the record
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.environ["GITHUB_WORKSPACE"] + "/s1-edge-runtime-probe.json"))
+          ok = []
+          ok.append(("caps all function", all(v == "function" for k, v in d["caps"].items() if k != "typeof Deno.listen")))
+          ok.append(("resolveDns A or DoH", bool(d["resolveDns"]["A"].get("value")) or bool(d["doh"].get("value"))))
+          pg = d["pinnedGet"].get("value") or {}
+          ok.append(("pinnedGet 200, one dialed IP", pg.get("status") == 200 and len(pg.get("dialed", [])) == 1))
+          t = d.get("tls", {})
+          ok.append(("tls correct hostname handshake", "value" in t.get("correctHostname_handshake", {})))
+          ok.append(("tls wrong hostname fails", t.get("wrongHostname_mustFail", {}).get("failedAsRequired") is True))
+          ok.append(("tls IP-as-name fails", t.get("ipLiteralAsName_mustFail", {}).get("failedAsRequired") is True))
+          ok.append(("raw wrong.host NotValidForName", "NotValidForName" in (d.get("rawStartTlsWrongHost", {}).get("error") or "")))
+          ok.append(("all 4 bad certs rejected", all(v.get("rejected") for v in d["badCerts"].values()) and len(d["badCerts"]) == 4))
+          ok.append(("all refusals are errors", all(v.get("error") for v in d["refusals"].values())))
+          for name, v in ok: print(("PASS " if v else "FAIL ") + name)
+          raise SystemExit(0 if all(v for _, v in ok) else 1)
+          PY
+
+      - name: Serve log (for the report)
+        if: always()
+        run: tail -n 60 "$RUNNER_TEMP/s1-serve.log" | tee "$GITHUB_WORKSPACE/s1-serve-tail.txt" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s1-edge-runtime-probe
+          path: |
+            s1-cli-version.txt
+            s1-edge-runtime-probe.json
+            s1-serve-tail.txt
+
+      - name: Stop
+        if: always()
+        run: supabase stop --workdir "$RUNNER_TEMP/s1" --no-backup || true

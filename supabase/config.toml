@@ -1,0 +1,16 @@
+# Supabase CLI configuration for ThenTide (minimal; created 2026-11-23).
+# Only per-function gateway settings are set here. Every other setting keeps the CLI default,
+# and this file is never pushed with `supabase config push` (hosted settings are managed in the dashboard).
+project_id = "ThenTide"
+
+# due-worker and keepalive are called by GitHub Actions with a shared secret header
+# (x-worker-secret / x-keepalive-secret), not with a Supabase JWT. The gateway JWT check is off for
+# these two functions only; the timing-safe shared-secret check inside each function is the
+# authentication boundary (missing or wrong secret -> 401; secret not configured -> 500).
+[functions.due-worker]
+verify_jwt = false
+
+[functions.keepalive]
+verify_jwt = false
+
+# ai-worker, finalize-media and fetch-source-metadata are not listed, so they keep verify_jwt = true.

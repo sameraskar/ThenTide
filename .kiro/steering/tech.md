@@ -1,0 +1,46 @@
+# ThenTide: technical steering
+
+Documentation only. Source: `.kiro/specs/thentide-mvp/design.md`.
+
+## Stack
+- Next.js 16.4.6 App Router (exact pin), React and react-dom 19.3.1, TypeScript 6.0.3 strict (TypeScript 7 excluded: typescript-eslint 8.73.0 supports < 6.1), pnpm 12.16.1 only.
+- Standard Next.js Node.js server runtime (`next build` + `next start`). No `output: "export"`, no SPA fallback rewrites.
+- Tailwind CSS 4.3.5 via `@tailwindcss/postcss`; next-themes 0.4.6; `next/font/local` with the existing TTFs in `assets/fonts`; lucide-react icons.
+- Public pages are server-rendered with per-route metadata (title, description, Open Graph) via the Metadata API.
+- Supabase (Postgres, Auth, Storage, Realtime, Deno Edge Functions). `@supabase/supabase-js` 2.119.0 + `@supabase/ssr` 0.12.7: browser client, server client (cookies from `next/headers`), and root `proxy.ts` (Next 16 replacement for `middleware.ts`) that refreshes sessions with `supabase.auth.getClaims()`. Server code never trusts `getSession()`.
+- Unauthenticated requests to protected paths redirect to `/sign-in?next=<path>`; protected layouts re-check on the server. Real authorization stays in RLS, RPCs and Edge Functions; the Next.js app holds no service-role key, AI key, business rule or sealed-content logic.
+- Tests: Vitest 5.1.0 (projects `domain` in node env, `ui` in jsdom) with fast-check, Testing Library React, Deno test (with mocks). pgTAP is the intended format for database tests, which are DEFERRED (no execution environment). Formal testing postponed until implementation is sufficiently complete; heavy checks need explicit owner permission; no browser-automation tooling (Playwright etc.) in the plan; browser-level checks tool TBD (OD13).
+- Lint: ESLint 9.39.5 + eslint-config-next 16.4.6 + typescript-eslint 8.73.0.
+- Exact versions (`save-exact=true`); only `pnpm-lock.yaml`.
+- Dependency notes: `pnpm-workspace.yaml` has a `minimumReleaseAgeExclude` entry for `lucide-react@1.74.0`; it needs owner review before any future dependency update. Playwright is not a dependency; its leftover local `node_modules` packages are temporary residue of an interrupted install and are removed by the next owner-approved clean `pnpm install`.
+- Native client postponed until after the hackathon. Keep `src/domain/**`, brand config, theme tokens, contract serializer/parser/printer, dates, validation and permission models framework-independent (no React, Next.js, DOM/browser API or Supabase client imports). No React Native, Expo, React Native Web or Expo Router dependency. No monorepo now.
+- Hosting undecided. Next.js needs a Node-capable host: Vercel after a terms check, Cloudflare via the OpenNext adapter, or any Node host.
+
+## Supabase, RLS and database rules
+- The database decides. Effective_Status comes from SQL functions (`app.capsule_state`, etc.), never from a scheduler.
+- All client writes go through SECURITY DEFINER RPCs (`search_path=''`). `INSERT/UPDATE/DELETE` revoked from `anon` and `authenticated`. Exception: Storage staging uploads.
+- RLS on every table. Contribution metadata and payload are split tables with separate policies.
+- Sealed payloads unreadable by all until opening. Admins only via `admin_inspect_reported_contribution`.
+- Demo isolation by `demo_scope` and `sandbox_id`; every policy needs a scope predicate.
+- Hosted dev project only (`yozyuwvodwltxbzujofh`, declared in `supabase/hosted-project.json`). No local Supabase, local PostgreSQL or Docker.
+- **The Supabase MCP is the only route for any Supabase activity by Kiro** (owner decision 2026-11-18): reading project info, inspecting tables, schemas and migration history, applying migrations (`apply_migration`), Edge Function deployment (`deploy_edge_function`) and types (`generate_typescript_types`) when separately authorized, and advisors (`get_advisors`). Never: the Supabase CLI for any operation (`db push`, `migration fetch`, `gen types --linked`, `functions deploy`, `link`, `start`), direct PostgreSQL connections or connection strings, direct REST calls for database operations, hardcoded Supabase credentials, alternative MCP connections, Docker or local Supabase. The global Supabase CLI stays installed but unused. `supabase/.temp/*` is optional CLI link metadata kept only as an optional cross-check. The CLI-sync steps in the Supabase power workflow steering (migration fetch, db diff/pull, gen types) are not used in this project; this owner decision overrides them.
+- Migrations in `supabase/migrations/` are the source of truth. There is no approval ledger: a migration is applied only with the MCP `apply_migration` tool after the owner's explicit approval of that particular migration, given in the conversation immediately before execution. The workflow (preflight, MCP read-only inspection, owner review, approval, apply, verify) is in `supabase/migrations/README.md`. `scripts/db-target-guard.ts` is a local preflight and validation tool, not an authorization system. Never reset, drop or run destructive commands on a hosted project. Confirm the project ref `yozyuwvodwltxbzujofh` through MCP `list_projects` and the declared id in `supabase/hosted-project.json` before any live task.
+- `pg_net` is not needed and not installed: the `ai-worker` is invoked by the `due-worker` only. Adding `pg_net` or any extension later needs a demonstrated requirement and the owner's explicit approval.
+
+## Environment and secrets
+- Never commit secrets. `.env`, `.env.*` are ignored (`!.env.example`). Client uses only `NEXT_PUBLIC_*` placeholders: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable, anon-equivalent key), `NEXT_PUBLIC_SITE_URL`; `NEXT_PUBLIC_TURNSTILE_SITE_KEY` added in task 7.x. Server-only secrets never use the `NEXT_PUBLIC_` prefix.
+- Service-role keys, worker secrets, Turnstile secret and AI keys live only in Supabase or GitHub secrets.
+
+## Owner decisions (final)
+- AI: Google Gemini API free tier, `allows_private_content = false` (non-private provider), model id from `AI_MODEL` (default `gemini-3.8-flash`, unverified until spike S4), $0 budget, no paid billing.
+- CAPTCHA: Cloudflare Turnstile via native Supabase Auth CAPTCHA for sign-up, password sign-in, anonymous sign-in and resend/reset (OD9 decided, option A; refresh and service-role are exempt; tests use the anon key).
+- Frontend (2026-11-17): Next.js 16.4.6 App Router web app on the Node.js server runtime, no static export; native Expo client postponed until after the hackathon. ADR: `docs/decisions/0001-nextjs-web-mvp.md`.
+- No local Supabase, local PostgreSQL, Docker or Docker Desktop is required anywhere: owner machine, development workflow, CI/GitHub Actions, documentation, migration instructions or test infrastructure (owner decision 2026-11-18; Req 23.50 rewritten). Database integration tests (pgTAP/RLS/Vitest integration/concurrency) are DEFERRED until the owner approves an isolated test strategy (options in design.md Open Decisions: an owner-created isolated hosted test project, or keep DEFERRED; none selected). No automated database test runs against the dev or production project, none is replaced by tests that modify the dev database, and they are reported DEFERRED (not run), never "passed". Pure unit tests and static checks that need no database stay permitted. After any owner-approved migration, run the read-only Supabase advisors.
+- No pg_cron or database-side scheduler. GitHub Actions is the only scheduler (due-worker, keepalive).
+
+## Spike decisions
+Full log: `docs/spikes/README.md`. Each spike: decision accepted by owner; validation deferred. No spike was measured in the hosted Edge Runtime; local results do not prove hosted compatibility. Local or CI Edge Runtime runs are not available (Docker and the CLI are not allowed); the only remaining validation is an owner-approved hosted probe deployed through the MCP `deploy_edge_function` tool.
+- S1 SSRF pinning: manual metadata entry is the accepted temporary production fallback. `EXTERNAL_FETCH_ENABLED=false` by default; never enable unvalidated external fetching. Outstanding: owner-gated hosted probe (blocks enabling fetch, tasks 23.x).
+- S2 CAPTCHA: OD9 DECIDED (native Supabase CAPTCHA with Turnstile; password sign-in also carries a token; Req 2.21 to 2.23 amended). Outstanding: the test matrix (DEFERRED; `docs/spikes/s2-ci-job.yml` is SUPERSEDED because it uses Docker; it needs an owner-approved isolated strategy or hosted verification and blocks tasks 7.5 and 7.9 acceptance) and OD10 Turnstile keys (owner). Do not enable CAPTCHA or anonymous sign-in on the hosted project without owner approval.
+- S3 Image decode: OD11 DECIDED as design direction (Alternative A: mandatory client re-encode, then server decode-to-validate and structural sanitization, no server re-encode, pixel cap 4,194,304). `MEDIA_UPLOADS_ENABLED=false` by default; `TT_MEDIA_UNAVAILABLE` until implementation, security tests and hosted Edge Runtime validation pass (blocks tasks 11.x enablement).
+- S4 Gemini model: `AI_ENABLED=false` accepted as the temporary MVP configuration; seeded AI demo content labelled as demo data; `AI_MODEL`/`AI_MODEL_FALLBACK` configurable (`gemini-3.8-flash` / `gemini-3.6-flash`); no key, no live call. OD8 PENDING, no longer blocks the MVP; live verification outstanding (blocks only task 25.12).

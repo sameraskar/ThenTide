@@ -1,0 +1,73 @@
+# Continuous integration (task 3.9; design "CI pipeline").
+# Job `static`: install, check scripts, lint, typecheck, Vitest, next build. No secrets and no
+# hosted Supabase project: the build uses public placeholder values only.
+# There is no `db-tests` job and no Docker or local-stack step (owner decision 2026-11-18,
+# Requirement 23.50): database tests are DEFERRED until an isolated strategy is approved. Browser-level
+# viewport and route checks are deferred to the testing phase (OD13); no browser tooling here.
+# The Supabase CLI is never used in CI or anywhere else (the Supabase MCP is the only route, owner decision
+# 2026-11-18); this workflow defines no hosted Supabase secret and applies no migration.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Public placeholders only (Req 1.10, 1.11). Never real keys, never SUPABASE_* service variables.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-publishable-key
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm (version from packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Check scripts (lockfiles, next-config, no-native-deps, brand, tokens, token values, theme CSS)
+        run: pnpm check
+
+      - name: Script selftests and lint-rule proof
+        run: pnpm test:scripts
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck (app)
+        run: pnpm typecheck
+
+      - name: Typecheck (scripts)
+        run: pnpm typecheck:scripts
+
+      - name: Unit, UI and property tests (Vitest projects domain and ui)
+        run: pnpm test
+
+      - name: Build (next build, placeholder public env)
+        run: pnpm build
+
+      - name: Scan build bundle for secrets (task 35.3)
+        run: node scripts/check-secrets-in-bundle.ts
+
+      # Browser-level viewport and route checks (task 3.10) are deferred to the testing phase (OD13).

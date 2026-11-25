@@ -1,0 +1,7 @@
+{
+  "ref": "yozyuwvodwltxbzujofh",
+  "name": "ThenTide",
+  "region": "us-east-1",
+  "environment": "development",
+  "note": "The only Supabase project ThenTide tooling may read or change. A project ref is public (it is in the API URL) and is not a secret. Kiro reaches the project only through the connected Supabase MCP server. Before any hosted operation compare the id used in MCP calls with this ref (`pnpm db:guard:read --project-id <ref>` is a local typed-value check; supabase/.temp/project-ref is an optional extra cross-check)."
+}

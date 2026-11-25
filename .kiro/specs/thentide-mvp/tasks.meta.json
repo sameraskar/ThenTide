@@ -1,0 +1,762 @@
+{
+  "pbtResults": {
+    "3.4 Write property test for the configuration gate": {
+      "status": "passed",
+      "lastRunTimestamp": 1794943291069
+    },
+    "7.3 Write property test for input validators (auth and profile subset)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795082270908
+    },
+    "5.13 Property tests for read decision and sealed-write rejection": {
+      "status": "passed",
+      "lastRunTimestamp": 1795082280413
+    },
+    "5.9 Property tests for date arithmetic and derived states": {
+      "status": "passed",
+      "lastRunTimestamp": 1795082284484
+    },
+    "21.4 Property tests for recipients and payloads": {
+      "status": "passed",
+      "lastRunTimestamp": 1795262325000
+    },
+    "21.5 Write property test for unread badge formatting": {
+      "status": "passed",
+      "lastRunTimestamp": 1795262325000
+    },
+    "23.5 Property tests for classifier and URL policy": {
+      "status": "passed",
+      "lastRunTimestamp": 1795272080000
+    },
+    "23.6 Property test and scenarios for pinned fetch": {
+      "status": "passed",
+      "lastRunTimestamp": 1795272080000
+    },
+    "23.7 Write property test for metadata extraction": {
+      "status": "passed",
+      "lastRunTimestamp": 1795272080000
+    },
+    "25.6 Tests for eligibility and citations": {
+      "status": "passed",
+      "lastRunTimestamp": 1795279500000
+    },
+    "25.7 Tests for limits and job lifecycle": {
+      "status": "passed",
+      "lastRunTimestamp": 1795279500000
+    },
+    "25.8 Write property test for evidence labels": {
+      "status": "passed",
+      "lastRunTimestamp": 1795279500000
+    },
+    "25.13 Write property test for perspectives": {
+      "status": "passed",
+      "lastRunTimestamp": 1795279500000
+    },
+    "27.4 Admin access tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795287000000
+    },
+    "27.5 Write property test for content checks": {
+      "status": "passed",
+      "lastRunTimestamp": 1795287000000
+    },
+    "29.4 Demo isolation tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795292400000
+    },
+    "31.3 Property 32: Input validators agree with their reference predicates (year check)": {
+      "status": "passed",
+      "lastRunTimestamp": 1795297200000
+    },
+    "33.7 UI component tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795328400000
+    },
+    "35.1 Authorization matrix tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795333000000
+    },
+    "35.2 Function grant audit": {
+      "status": "passed",
+      "lastRunTimestamp": 1795333000000
+    },
+    "35.3 Secrets and bundle scan": {
+      "status": "passed",
+      "lastRunTimestamp": 1795333000000
+    },
+    "35.4 Sealed-content and private-AI exposure tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795333000000
+    },
+    "35.5 Anonymous and role sweep": {
+      "status": "passed",
+      "lastRunTimestamp": 1795333000000
+    },
+    "9.2 Write property tests for countdown and local time formatting": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "9.5 Write property tests for parser errors and printer completeness": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "9.10 Property test for consent setters": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "9.12 Write property tests for pagination and Timeline domain": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "11.6 Write property test for image rescale bounds": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "13.6 Property test for in-force Contract_Version model": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "17.6 Due_Worker idempotency tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "17.7 Cleanup tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "19.9 Public_Output tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "19.10 Write property test for event hierarchy": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    },
+    "19.11 Property tests for phases and follows": {
+      "status": "passed",
+      "lastRunTimestamp": 1795344939088
+    }
+  },
+  "executionHistory": {
+    "1.1 Verify Kiro and repository prerequisites": [
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794921794886
+      },
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794921881795
+      }
+    ],
+    "1.2 Spike S1: SSRF IP-pinning capability in the Edge Runtime": [
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794921882316
+      },
+      {
+        "executionId": "10979555-a736-48d6-9a71-370593f79940",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794922961041
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932768139
+      }
+    ],
+    "1.3 Spike S2: Turnstile CAPTCHA vs password sign-in": [
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794921882634
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932768863
+      }
+    ],
+    "1.5 Spike S4: Gemini model-id check": [
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794921882862
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932769113
+      }
+    ],
+    "1.4 Spike S3: Edge image decoding feasibility": [
+      {
+        "executionId": "41e047d3-a7da-4f92-8279-484c3b0031cb",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794922746507
+      },
+      {
+        "executionId": "10979555-a736-48d6-9a71-370593f79940",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794922960787
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932768456
+      }
+    ],
+    "1.6 Consolidate spike decisions": [
+      {
+        "executionId": "10979555-a736-48d6-9a71-370593f79940",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794925723744
+      },
+      {
+        "executionId": "10979555-a736-48d6-9a71-370593f79940",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794925815583
+      }
+    ],
+    "2. Checkpoint M0: spikes recorded": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932780578
+      }
+    ],
+    "3.1 Scaffold Expo SDK 58 with exact pins": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794932794422
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935430895
+      }
+    ],
+    "3.2 Web output and SPA fallback configuration": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935431662
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935779935
+      }
+    ],
+    "3.3 Brand module, environment gate and web metadata": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935432234
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935780333
+      }
+    ],
+    "3.5 Theme tokens, typography and fonts": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935432780
+      },
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935780606
+      }
+    ],
+    "3.9 Lint, test runner and static CI": [
+      {
+        "executionId": "0771a844-6883-44af-9532-bdecd3dd348b",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794935781034
+      }
+    ],
+    "3.1 Next.js 16.4.6 scaffold with exact pins": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794938054060
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794938071538
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939251438
+      }
+    ],
+    "3.2 Repository checks for the Next.js stack": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794938064654
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939251897
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939919830
+      }
+    ],
+    "3.3 Brand, environment gate and Supabase clients": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794938065186
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939921902
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794941668663
+      }
+    ],
+    "3.5 Theme tokens, CSS variables and fonts": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794938065716
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939252308
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939920844
+      }
+    ],
+    "3.9 Lint, unit test runner and static CI": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794939922587
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794941669644
+      }
+    ],
+    "3.6 Contrast unit test": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794941683558
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794943174861
+      }
+    ],
+    "3.7 Accessible UI primitives": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794941683904
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794942684609
+      }
+    ],
+    "3.11 Port the existing configuration tests to Vitest": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794941684528
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794942685077
+      }
+    ],
+    "3.4 Write property test for the configuration gate": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794943175400
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794946768726
+      }
+    ],
+    "3.8 Theme provider, responsive shell and route stubs": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794943175700
+      },
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794946769731
+      }
+    ],
+    "3.10 Playwright harness, viewport and route smoke tests": [
+      {
+        "executionId": "8e3f104f-549a-4fde-8367-55f8a7828f62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794946770293
+      },
+      {
+        "executionId": "4a94e9c9-0295-4931-8178-fe32d1e4c0ee",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794949083140
+      }
+    ],
+    "4. Checkpoint M1: runnable shell": [
+      {
+        "executionId": "57be5ae0-486e-445f-a07c-8ed7933a7bfc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794991085313
+      }
+    ],
+    "5.1 Hosted-Supabase project structure, migration conventions and target guard": [
+      {
+        "executionId": "57be5ae0-486e-445f-a07c-8ed7933a7bfc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794991086502
+      }
+    ],
+    "5.2 Test the database target guard": [
+      {
+        "executionId": "3bcabe45-aa87-4d09-8bec-22cb15c87d65",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794993482144
+      },
+      {
+        "executionId": "3bcabe45-aa87-4d09-8bec-22cb15c87d65",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794993701352
+      }
+    ],
+    "5.4 Migration: extensions, schemas, enums, privilege defaults, helpers": [
+      {
+        "executionId": "83caa818-033d-4690-aae0-9fc74c489d72",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1794998006773
+      }
+    ],
+    "5.5 Migration: identity, demo and capsule tables": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001338046
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001458492
+      }
+    ],
+    "5.6 Migration: contribution, early-opening and audit tables": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001461766
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001581295
+      }
+    ],
+    "5.7 Migration: identity helpers and Effective_Status functions": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001584659
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001791081
+      }
+    ],
+    "5.8 pgTAP tests for Effective_Status and date arithmetic": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795001794285
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002026589
+      }
+    ],
+    "5.9 Property tests for date arithmetic and derived states": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002029743
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002154062
+      }
+    ],
+    "5.10 Migration: read helpers and RLS baseline": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002157172
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002457570
+      }
+    ],
+    "5.11 Migration: immutability and integrity triggers": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795002460840
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795004285249
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795079314396
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795079888306
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795080088204
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795080792706
+      }
+    ],
+    "5.12 pgTAP catalogue and trigger tests": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795004288595
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795005343001
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795080796541
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795081840136
+      }
+    ],
+    "5.13 Property tests for read decision and sealed-write rejection": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795005346174
+      },
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795005513829
+      }
+    ],
+    "5.14 OWNER GATE: apply baseline migrations to the dev Supabase project": [
+      {
+        "executionId": "8cef712b-e450-4310-a3bc-d92b170c6a4e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795005514202
+      },
+      {
+        "executionId": "5ef1f616-6117-435c-a878-5d8533498ebc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795347918296
+      },
+      {
+        "executionId": "a46e9596-4ef3-4337-8fb0-3169e6cea51e",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795367097867
+      }
+    ],
+    "7.1 Migration: profile creation and profile RPCs": [
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012118126
+      },
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012349806
+      }
+    ],
+    "7.2 Shared validation module": [
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012350257
+      },
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012441685
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795081843909
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795082329980
+      }
+    ],
+    "7.4 Auth session wiring and auth screens": [
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012442110
+      },
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012681053
+      }
+    ],
+    "7.5 Turnstile widget and CAPTCHA wiring": [
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012681394
+      },
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012819478
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795083038468
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795083282596
+      }
+    ],
+    "7.6 Route protection, sign-out and settings screens": [
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795012820147
+      },
+      {
+        "executionId": "03bce70a-a24c-44eb-8ace-c207998bdc62",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795013173813
+      }
+    ],
+    "7.7 pgTAP tests for profiles": [
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795082334274
+      },
+      {
+        "executionId": "6476a624-14f3-4364-ae8a-7d9d47fe0c5f",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795083034814
+      }
+    ],
+    "29.2 Migration: Demo_Template and sandbox RPCs": [
+      {
+        "executionId": "5ef1f616-6117-435c-a878-5d8533498ebc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795347918632
+      },
+      {
+        "executionId": "5ef1f616-6117-435c-a878-5d8533498ebc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795350485528
+      },
+      {
+        "executionId": "37e42501-ee5a-4d12-b569-af56833b29f6",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795354594365
+      },
+      {
+        "executionId": "37e42501-ee5a-4d12-b569-af56833b29f6",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795357629616
+      },
+      {
+        "executionId": "803a7019-cd51-44b4-a48a-77c615a030cc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795364251936
+      },
+      {
+        "executionId": "803a7019-cd51-44b4-a48a-77c615a030cc",
+        "chatSessionId": "sess_29447e01-bbfd-461a-b586-ae0ec328406f",
+        "timestamp": 1795366293585
+      }
+    ],
+    "17.8 OWNER GATE: secrets and function deployment on the dev project": [
+      {
+        "executionId": "7cd8a8e8-d8a7-4ac5-812f-da29e976838e",
+        "chatSessionId": "sess_963ccbdc-61e3-4b40-bd89-76f193142f8e",
+        "timestamp": 1795369871330
+      },
+      {
+        "executionId": "7cd8a8e8-d8a7-4ac5-812f-da29e976838e",
+        "chatSessionId": "sess_963ccbdc-61e3-4b40-bd89-76f193142f8e",
+        "timestamp": 1795370388221
+      }
+    ]
+  }
+}

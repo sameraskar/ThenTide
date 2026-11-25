@@ -1,0 +1,1 @@
+{"models":[{"name":"models/gemini-3.6-flash","version":"3.6","displayName":"Gemini 3.6 Flash","supportedGenerationMethods":["generateContent","countTokens"]},{"name":"models/gemini-3.8-flash-tts","displayName":"Gemini 3.8 Flash TTS","supportedGenerationMethods":["generateContent"]}],"nextPageToken":"page2token"}

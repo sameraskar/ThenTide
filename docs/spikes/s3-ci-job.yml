@@ -1,0 +1,102 @@
+# SUPERSEDED 2026-11-18: uses Docker; not permitted; never run; kept only as history.
+# DRAFT GitHub Actions job for spike S3 (task 1.4). NOT placed in .github/workflows/ until the owner approves.
+# Copy to .github/workflows/s3-image-probe.yml only after approval. Manual trigger only, no secrets,
+# no hosted project, no `supabase link`, no deploy.
+#
+# What it records (BENCHMARKS, not enforcement of hosted limits):
+#   job 1 `deno-bench`      the same fixtures and codecs as the local run, Linux counters (VmHWM, /proc/self/stat)
+#   job 2 `edge-runtime`    the probe served by the Supabase local Edge Runtime (Docker) via `supabase functions serve`
+# Even job 2 is a LOCAL Edge Runtime. It does not prove hosted compatibility; hosted validation stays DEFERRED
+# (see docs/spikes/s3-image-decode.md section 9).
+#
+# UNTESTED draft: Docker was not available when this was written. Expect to fix flags on first run.
+name: s3-image-probe
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+env:
+  DENO_VERSION: "2.1.10"          # matches the hosted "Deno 2.1 compatible" runtime and the local spike
+  DOCS_URL: "https://supabase.com/docs/guides/functions/limits"
+  CPU_LIMIT_MS: "2000"            # documented CPU time per request (benchmark comparison only)
+  MEM_LIMIT_MIB: "256"            # documented memory (benchmark comparison only)
+
+jobs:
+  deno-bench:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Unit and functional tests (real WASM codecs)
+        working-directory: supabase/functions/_spikes/image-probe
+        run: deno test -A header_test.ts pipeline_test.ts
+      - name: Benchmarks (5 runs per case, fresh process each)
+        working-directory: supabase/functions/_spikes/image-probe
+        run: |
+          deno run -A run_bench.ts --runs 5 --profile default --out "$RUNNER_TEMP/s3-default.json"
+          deno run -A run_bench.ts --runs 5 --mode validate-sanitize --groups accept,reject --out "$RUNNER_TEMP/s3-sanitize.json"
+          deno run -A summarize.ts "$RUNNER_TEMP/s3-default.json" "$RUNNER_TEMP/s3-default.md" "$RUNNER_TEMP/s3-default.agg.json"
+          deno run -A summarize.ts "$RUNNER_TEMP/s3-sanitize.json" "$RUNNER_TEMP/s3-sanitize.md" "$RUNNER_TEMP/s3-sanitize.agg.json"
+          cat "$RUNNER_TEMP/s3-default.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Runner CPU model (needed to interpret the numbers)
+        run: lscpu | tee "$RUNNER_TEMP/cpu.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s3-deno-bench
+          path: |
+            ${{ runner.temp }}/s3-*.json
+            ${{ runner.temp }}/s3-*.md
+            ${{ runner.temp }}/cpu.txt
+
+  edge-runtime:
+    runs-on: ubuntu-24.04            # Docker preinstalled
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0              # the version used locally during M0
+      - name: Stage the probe as a function (workspace copy only, not committed)
+        run: |
+          mkdir -p supabase/functions/image-probe
+          cp supabase/functions/_spikes/image-probe/*.ts supabase/functions/image-probe/
+          rm -f supabase/functions/image-probe/*_test.ts
+      - name: Start a minimal local stack (no hosted project)
+        # Only the pieces `functions serve` needs; exclusion list may need adjusting for the CLI version.
+        run: supabase start -x studio,imgproxy,inbucket,logflare,vector,supavisor,realtime,storage-api,gotrue,postgrest
+      - name: Serve the probe on the local Edge Runtime
+        run: |
+          supabase functions serve image-probe --no-verify-jwt > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:54321/functions/v1/image-probe/ && break; sleep 2; done
+      - name: Capability report, selftest, and file posts
+        run: |
+          BASE=http://127.0.0.1:54321/functions/v1/image-probe
+          curl -s "$BASE/" | tee "$RUNNER_TEMP/edge-capabilities.json"
+          for s in 1024 1536 2048; do
+            curl -s -m 150 -w '\nHTTP %{http_code} time_total=%{time_total}\n' "$BASE/selftest?size=$s" | tee -a "$RUNNER_TEMP/edge-selftest.txt"
+          done
+          # a 546 / "CPUTime" shutdown in the serve log means the local runtime hit its CPU cap
+          grep -iE "cputime|546|memory|wall" "$RUNNER_TEMP/serve.log" | tee "$RUNNER_TEMP/edge-limit-events.txt" || true
+      - name: Compare against documented limits (BENCHMARK vs documented limit, NOT ENFORCED)
+        run: |
+          echo "Documented hosted limits: CPU ${CPU_LIMIT_MS} ms, memory ${MEM_LIMIT_MIB} MiB (${DOCS_URL})." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "The numbers above come from a local Edge Runtime on a shared CI runner. They are a benchmark, not proof of hosted behaviour." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stop stack
+        if: always()
+        run: supabase stop --no-backup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s3-edge-runtime
+          path: |
+            ${{ runner.temp }}/edge-*.json
+            ${{ runner.temp }}/edge-*.txt
+            ${{ runner.temp }}/serve.log

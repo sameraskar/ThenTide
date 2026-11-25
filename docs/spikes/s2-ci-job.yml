@@ -1,0 +1,107 @@
+# SUPERSEDED 2026-11-18: uses Docker; not permitted; never run; kept only as history.
+# DRAFT for spike S2 (task 1.3). NOT in .github/workflows on purpose; the owner/orchestrator moves it
+# there (task 1.6 or later) after review. Runs only a LOCAL Supabase stack on the CI runner.
+# It never links or contacts a hosted project, never uses repository secrets, and never writes to
+# the shared supabase/config.toml. The Cloudflare keys below are Cloudflare's PUBLIC dummy test secrets.
+name: spike-s2-captcha
+# Coverage: scripts/spikes/s2-captcha-matrix.ts runs, in each mode (off, pass, fail), signUp,
+# signInAnonymously and signInWithPassword (plus resetPasswordForEmail) each WITHOUT and WITH a
+# captchaToken (rows A, B, C, D with N/T suffix), then a refresh-token check (row E). It uses the anon key.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  captcha-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [off, pass, fail]
+        include:
+          - mode: off
+            captcha_enabled: "false"
+            secret: "1x0000000000000000000000000000000AA"   # unused when disabled
+          - mode: pass
+            captcha_enabled: "true"
+            secret: "1x0000000000000000000000000000000AA"   # Cloudflare dummy: always passes
+          - mode: fail
+            captcha_enabled: "true"
+            secret: "2x0000000000000000000000000000000AA"   # Cloudflare dummy: always fails
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest   # pin to the version recorded in docs/spikes/environment.md once decided
+
+      # Spike-only workdir: a separate config, so the shared supabase/config.toml is untouched.
+      - name: Create spike workdir with captcha override
+        run: |
+          mkdir -p "$RUNNER_TEMP/s2/supabase"
+          cp supabase/config.toml "$RUNNER_TEMP/s2/supabase/config.toml"
+          python3 - <<'PY'
+          import os, re, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "s2/supabase/config.toml"
+          s = p.read_text()
+          # anonymous sign-ins on (needed for the matrix); email confirmations stay off so signUp returns a session
+          s = re.sub(r"(?m)^enable_anonymous_sign_ins\s*=.*$", "enable_anonymous_sign_ins = true", s)
+          # raise the per-IP anonymous limit so the matrix is not rate limited
+          s = re.sub(r"(?m)^anonymous_users\s*=.*$", "anonymous_users = 200", s)
+          s = re.sub(r"(?m)^# \[auth\.captcha\]\n# enabled = true\n# provider = \"hcaptcha\"\n# secret = \"\"\n", "", s)
+          s += (
+              "\n[auth.captcha]\n"
+              f"enabled = {os.environ['CAPTCHA_ENABLED']}\n"
+              'provider = "turnstile"\n'
+              f'secret = "{os.environ["CAPTCHA_SECRET"]}"\n'
+          )
+          p.write_text(s)
+          PY
+        env:
+          CAPTCHA_ENABLED: ${{ matrix.captcha_enabled }}
+          CAPTCHA_SECRET: ${{ matrix.secret }}
+
+      - name: Start local stack (auth + db only)
+        run: |
+          supabase start --workdir "$RUNNER_TEMP/s2" \
+            -x realtime,storage-api,imgproxy,edge-runtime,logflare,vector,studio,mailpit,postgres-meta,supavisor
+          supabase status --workdir "$RUNNER_TEMP/s2" -o env > "$RUNNER_TEMP/s2.env"
+          # mask before anything can echo them
+          grep -E '^(ANON_KEY|SERVICE_ROLE_KEY)=' "$RUNNER_TEMP/s2.env" | cut -d= -f2- | tr -d '"' | while read -r v; do echo "::add-mask::$v"; done
+
+      - name: Install client library (no repo manifest exists yet)
+        run: |
+          mkdir -p "$RUNNER_TEMP/s2-node" && cd "$RUNNER_TEMP/s2-node"
+          npm init -y >/dev/null
+          npm i --no-save --no-audit --no-fund @supabase/supabase-js tsx
+
+      - name: Run matrix
+        run: |
+          set -a; source "$RUNNER_TEMP/s2.env"; set +a
+          export S2_MODE='${{ matrix.mode }}' S2_API_URL="$API_URL" S2_ANON_KEY="$ANON_KEY" S2_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          # resolve modules from the temp install dir
+          export NODE_PATH="$RUNNER_TEMP/s2-node/node_modules"
+          cp scripts/spikes/s2-captcha-matrix.ts "$RUNNER_TEMP/s2-node/matrix.ts"
+          cd "$RUNNER_TEMP/s2-node" && npx tsx matrix.ts | tee "$GITHUB_WORKSPACE/s2-matrix-${{ matrix.mode }}.txt"
+        continue-on-error: true   # a mismatch is a finding, not a pipeline failure; the artifact is the record
+
+      - name: Auth logs (for the report)
+        if: always()
+        run: docker logs "$(docker ps --format '{{.Names}}' | grep -m1 'supabase_auth')" 2>&1 | grep -i captcha | tail -n 30 | tee "$GITHUB_WORKSPACE/s2-authlog-${{ matrix.mode }}.txt" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s2-captcha-${{ matrix.mode }}
+          path: |
+            s2-matrix-${{ matrix.mode }}.txt
+            s2-authlog-${{ matrix.mode }}.txt
+
+      - name: Stop stack
+        if: always()
+        run: supabase stop --workdir "$RUNNER_TEMP/s2" --no-backup
