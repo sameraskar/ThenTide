@@ -427,7 +427,7 @@ export function HomeDashboard() {
               Begin your personal archive
             </Heading>
             <Text tone="muted" className="text-sm">
-              Your archive is currently quiet. Seal predictions, milestones, and reflections until their agreed Unlock Day.
+              Your archive is currently quiet. Seal expectations, milestones, and reflections until their agreed Unlock Day.
             </Text>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

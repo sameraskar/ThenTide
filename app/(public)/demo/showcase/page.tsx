@@ -150,7 +150,7 @@ export default async function ShowcasePage() {
               Showcase Demo Archive
             </Heading>
             <Text tone="muted" className="text-sm max-w-2xl">
-              Explore live seeded demonstrations illustrating {BRAND.productName} across every stage: sealed and opened group capsules, personal forecasts, three-phase Event Rooms, and the 2026 Annual Record. Nothing here can be modified.
+              Explore live seeded demonstrations illustrating {BRAND.productName} across every stage: sealed and opened group capsules, personal reflections, three-phase Event Rooms, and the 2026 Annual Record. Nothing here can be modified.
             </Text>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <LinkButton href="/demo" variant="secondary" icon="chevron-left">
@@ -256,7 +256,7 @@ export default async function ShowcasePage() {
                 Additional Community &amp; Personal Capsules
               </Heading>
               <Text tone="muted" className="text-sm">
-                Field pacts and personal predictions demonstrating ecological and infrastructure archives.
+                Field pacts and personal expectations demonstrating ecological and infrastructure archives.
               </Text>
             </div>
 
@@ -311,7 +311,7 @@ export default async function ShowcasePage() {
               Showcase Event Rooms
             </Heading>
             <Text tone="muted" className="text-sm">
-              Shared events captured in all three time-bounded stages: Before predictions, During live experiences, and After reflections.
+              Shared events captured in all three time-bounded stages: Before expectations, During live experiences, and After reflections.
             </Text>
           </div>
 

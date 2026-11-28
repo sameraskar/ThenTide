@@ -143,7 +143,7 @@ export default async function ShowcaseEventPage({ params }: PageProps<'/demo/sho
 
         <Card className="p-5 border-border bg-surface grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3 bg-surface-alt rounded-control">
-            <span className="font-semibold text-text block mb-0.5">Predictions Freeze</span>
+            <span className="font-semibold text-text block mb-0.5">Contributions Seal</span>
             <span className="text-text">{fmtUtc(event.prediction_cutoff_at)}</span>
           </div>
           <div className="p-3 bg-surface-alt rounded-control">
@@ -160,9 +160,9 @@ export default async function ShowcaseEventPage({ params }: PageProps<'/demo/sho
           <Card className="p-5 border-accent-text bg-surface flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <Heading as="h2" className="text-base font-semibold">
-                Event Outcome Summary
+                What Actually Happened
               </Heading>
-              <Badge tone="now">Verified Outcome</Badge>
+              <Badge tone="now">Verified Record</Badge>
             </div>
             <Text className="text-sm">{event.outcome_summary}</Text>
           </Card>
@@ -170,19 +170,19 @@ export default async function ShowcaseEventPage({ params }: PageProps<'/demo/sho
 
         {/* Event Lifecycle Phases Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Phase 1: Predictions (Before) */}
+          {/* Phase 1: Early Reflections (Before) */}
           <Card className="p-4 flex flex-col gap-3 border-border bg-surface">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-text-muted">1. Before Phase</span>
               <Badge tone={phase === 'BEFORE' ? 'accent' : 'neutral'}>
-                {phase === 'BEFORE' ? 'Active' : 'Frozen'}
+                {phase === 'BEFORE' ? 'Active' : 'Sealed'}
               </Badge>
             </div>
             <Heading as="h3" className="text-sm font-semibold">
-              Predictions ({predictions.length})
+              Early Reflections ({predictions.length})
             </Heading>
             {predictions.length === 0 ? (
-              <Text tone="muted" className="text-xs">No showcase predictions seeded.</Text>
+              <Text tone="muted" className="text-xs">No showcase early reflections seeded.</Text>
             ) : (
               predictions.map((rec) => {
                 const author = authorsMap.get(rec.author_id);

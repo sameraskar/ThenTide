@@ -105,7 +105,7 @@ export default function CreatePersonalPage() {
             Filling window
           </Heading>
           <Text tone="muted">
-            How long you have to add memories and predictions once you begin filling.
+            How long you have to add memories and expectations once you begin filling.
           </Text>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

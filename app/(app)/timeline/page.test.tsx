@@ -58,6 +58,9 @@ describe('TimelinePage empty states', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Events/ }));
     await waitFor(() => expect(api.fetchTimelineItems).toHaveBeenLastCalledWith('Events'));
     expect(await screen.findByText('No event records on your timeline.')).toBeTruthy();
+    expect(
+      screen.getByText('Early reflections, live experiences and after-event notes you add in an Event Room appear here, together with capsules linked to an event.'),
+    ).toBeTruthy();
     expect(screen.queryByText('Your timeline is waiting.')).toBeNull();
   });
 
@@ -65,6 +68,9 @@ describe('TimelinePage empty states', () => {
     api.fetchTimelineItems.mockResolvedValue({ ok: true, items: [] });
     render(<TimelinePage />);
     expect(await screen.findByText('Your timeline is waiting.')).toBeTruthy();
+    expect(
+      screen.getByText('Create your first personal capsule to preserve your thoughts, expectations and reflections at this moment.'),
+    ).toBeTruthy();
   });
 });
 

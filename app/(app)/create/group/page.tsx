@@ -46,7 +46,7 @@ const VISIBILITY_OPTIONS: { value: ContractVisibility; label: string; desc: stri
 
 const CONTRIBUTION_TYPE_OPTIONS: { value: ContributionType; label: string; desc: string }[] = [
   { value: 'text', label: 'Text notes', desc: 'Reflections and written entries' },
-  { value: 'prediction', label: 'Predictions', desc: 'Time-locked expectations' },
+  { value: 'prediction', label: 'Expectations', desc: 'Time-locked thoughts and hopes' },
   { value: 'photo', label: 'Photos', desc: 'Sanitized image memories' },
   { value: 'source_link', label: 'Source links', desc: 'External links with context' },
   { value: 'video_link', label: 'Video links', desc: 'External video references' },

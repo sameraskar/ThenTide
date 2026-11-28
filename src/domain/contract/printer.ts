@@ -24,7 +24,7 @@ const VISIBILITY_LABELS: Record<string, string> = {
 
 const TYPE_LABELS: Record<string, string> = {
   text: 'Text reflections',
-  prediction: 'Time-locked predictions',
+  prediction: 'Time-locked expectations',
   photo: 'Photo attachments',
   source_link: 'External source references',
   video_link: 'Video links',

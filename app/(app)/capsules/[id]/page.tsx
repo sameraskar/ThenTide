@@ -213,7 +213,7 @@ export default function PersonalCapsulePage() {
                   href={`/capsules/${capsule.id}/contents`}
                   className="inline-flex min-h-target items-center justify-center rounded-md bg-accent-text px-4 py-2 font-sans font-medium text-bg hover:opacity-90"
                 >
-                  Add memories & predictions
+                  Add memories & expectations
                 </Link>
                 <Button variant="secondary" onClick={handleOpenSealModal} disabled={actionLoading}>
                   Seal capsule now

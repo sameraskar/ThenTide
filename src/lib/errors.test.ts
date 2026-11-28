@@ -92,6 +92,11 @@ describe('messageFor', () => {
   it('AppError.message uses the catalogue', () => {
     expect(new AppError('AUTH_CAPTCHA_FAILED').message).toBe(ERROR_MESSAGES.AUTH_CAPTCHA_FAILED);
   });
+
+  it('uses contribution sealing copy for event cutoff and frozen errors', () => {
+    expect(messageFor('TT_PREDICTION_CUTOFF')).toBe('The early contribution cutoff time for this event has passed.');
+    expect(messageFor('TT_PREDICTION_FROZEN')).toBe('Contributions for this event are sealed and can no longer be submitted.');
+  });
 });
 
 describe('profileFieldMessagesFromDetail', () => {
@@ -155,4 +160,3 @@ describe('Task 33.2: Consolidated Error Catalogue Safety', () => {
     }
   });
 });
-

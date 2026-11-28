@@ -57,7 +57,7 @@ export default function PersonalContentsPage() {
     if (!capsuleId) return;
 
     if (type === 'prediction' && !predictionText.trim()) {
-      setErrorMsg('Please enter your prediction statement.');
+      setErrorMsg('Please enter your expectation.');
       return;
     }
     if (type === 'text' && !bodyText.trim()) {
@@ -114,7 +114,7 @@ export default function PersonalContentsPage() {
       <PageHeader
         eyebrow="Capsule contents"
         title={capsule.title}
-        description="Records added to this capsule. While filling, you can add thoughts, predictions and links. Once sealed, all contents are locked until the opening date."
+        description="Records added to this capsule. While filling, you can add thoughts, expectations and links. Once sealed, all contents are locked until the opening date."
       >
         <div className="flex items-center gap-3">
           <Link
@@ -170,7 +170,7 @@ export default function PersonalContentsPage() {
                         : 'border-border bg-surface hover:bg-surface-alt text-text'
                     }`}
                   >
-                    {t === 'text' ? 'Text reflection' : t === 'prediction' ? 'Prediction statement' : 'Video link'}
+                    {t === 'text' ? 'Text reflection' : t === 'prediction' ? 'Expectation' : 'Video link'}
                   </button>
                 ))}
               </div>
@@ -179,15 +179,15 @@ export default function PersonalContentsPage() {
             {type === 'prediction' ? (
               <Field
                 id="record-prediction"
-                label="Prediction"
-                hint="What do you expect will happen? State your prediction clearly (1–2,000 characters)."
+                label="Expectation"
+                hint="What do you hope or expect will unfold? State your thoughts clearly (1–2,000 characters)."
                 multiline
                 rows={3}
                 maxLength={2000}
                 required
                 value={predictionText}
                 onChange={(e) => setPredictionText(e.target.value)}
-                placeholder="e.g., I predict that our team will have shipped the v2 architecture..."
+                placeholder="e.g., I hope that by next year our team will have shipped the v2 architecture..."
               />
             ) : null}
 

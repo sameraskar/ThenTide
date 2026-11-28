@@ -166,7 +166,7 @@ export default async function DemoSessionEventPage({ params }: PageProps<'/demo/
 
       <Card className="p-5 border-border bg-surface grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div className="p-3 bg-surface-alt rounded-control">
-          <span className="font-semibold text-text block mb-0.5">Predictions Cutoff</span>
+          <span className="font-semibold text-text block mb-0.5">Contribution Cutoff</span>
           <span className="text-text">{fmtUtc(event.prediction_cutoff_at)}</span>
         </div>
         <div className="p-3 bg-surface-alt rounded-control">
@@ -183,7 +183,7 @@ export default async function DemoSessionEventPage({ params }: PageProps<'/demo/
         <Card className="p-5 border-accent-text bg-surface flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <Heading as="h2" className="text-base font-semibold">
-              Verified Event Outcome
+              What Actually Happened
             </Heading>
             <Badge tone="now">Event Concluded</Badge>
           </div>
@@ -197,14 +197,14 @@ export default async function DemoSessionEventPage({ params }: PageProps<'/demo/
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-text-muted">1. Before Phase</span>
             <Badge tone={phase === 'BEFORE' ? 'accent' : 'neutral'}>
-              {phase === 'BEFORE' ? 'Active' : 'Frozen'}
+              {phase === 'BEFORE' ? 'Active' : 'Sealed'}
             </Badge>
           </div>
           <Heading as="h2" className="text-sm font-semibold">
-            Predictions ({predictions.length})
+            Early Reflections ({predictions.length})
           </Heading>
           {predictions.length === 0 ? (
-            <Text tone="muted" className="text-xs">No predictions recorded.</Text>
+            <Text tone="muted" className="text-xs">No early reflections recorded.</Text>
           ) : (
             predictions.map((rec) => (
               <div key={rec.id} className="p-3 bg-surface-alt rounded-control text-xs space-y-2">
@@ -264,7 +264,7 @@ export default async function DemoSessionEventPage({ params }: PageProps<'/demo/
             <div className="p-3 bg-surface-alt rounded-control text-xs text-text flex items-start gap-2">
               <Icon name="lock" size="sm" className="shrink-0 mt-0.5 text-accent-text" />
               <span>
-                Locked until {fmtUtc(event.ends_at)}. Fast-forward past event end to unlock post-event reflections and outcome summary.
+                Locked until {fmtUtc(event.ends_at)}. Fast-forward past event end to unlock post-event reflections and what actually happened.
               </span>
             </div>
           ) : reflections.length === 0 ? (

@@ -41,7 +41,7 @@ export function ExploreEventsSection() {
             Canonical Events & Event Rooms
           </Heading>
           <Text tone="muted">
-            Shared moments in history. Record predictions before they happen, share experiences live, and preserve reflections after.
+            Shared moments in history. Record your thoughts before they happen, share experiences live, and preserve reflections after.
           </Text>
         </div>
 
@@ -113,7 +113,7 @@ export function ExploreEventsSection() {
                       {e.phase}
                     </Badge>
                     {e.predictions_frozen && (
-                      <Badge tone="now">Predictions frozen</Badge>
+                      <Badge tone="now">Contributions sealed</Badge>
                     )}
                   </div>
                 </div>

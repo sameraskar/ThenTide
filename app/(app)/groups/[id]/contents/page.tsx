@@ -22,6 +22,14 @@ interface PageProps {
   params: Promise<{ id: string }>;
 }
 
+const CONTENT_TYPE_LABELS: Record<ContributionType, string> = {
+  text: 'TEXT ENTRY',
+  prediction: 'EXPECTATION',
+  photo: 'PHOTO',
+  source_link: 'SOURCE LINK',
+  video_link: 'VIDEO LINK',
+};
+
 export default function GroupContentsPage({ params }: PageProps) {
   const { id } = use(params);
 
@@ -151,7 +159,7 @@ export default function GroupContentsPage({ params }: PageProps) {
               >
                 {allowedTypes.map((t) => (
                   <option key={t} value={t}>
-                    {t.replace('_', ' ').toUpperCase()}
+                    {CONTENT_TYPE_LABELS[t] ?? t.replace('_', ' ').toUpperCase()}
                   </option>
                 ))}
               </select>
@@ -171,7 +179,7 @@ export default function GroupContentsPage({ params }: PageProps) {
             )}
 
             {contentType === 'prediction' && (
-              <Field label="Your Prediction" hint="State what you anticipate will happen">
+              <Field label="Your Expectation" hint="Share what you hope or expect will unfold">
                 <textarea
                   value={predictionText}
                   onChange={(e) => setPredictionText(e.target.value)}

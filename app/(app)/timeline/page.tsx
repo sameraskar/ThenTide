@@ -31,7 +31,7 @@ const FILTERS: readonly TimelineFilter[] = ['All', 'Mine', 'Groups', 'Events'] a
 const EMPTY_COPY: Record<TimelineFilter, { heading: string; body: string }> = {
   All: {
     heading: 'Your timeline is waiting.',
-    body: 'Create your first personal capsule to preserve your thoughts, predictions and reflections at this moment.',
+    body: 'Create your first personal capsule to preserve your thoughts, expectations and reflections at this moment.',
   },
   Mine: {
     heading: 'Nothing you created yet.',
@@ -43,7 +43,7 @@ const EMPTY_COPY: Record<TimelineFilter, { heading: string; body: string }> = {
   },
   Events: {
     heading: 'No event records on your timeline.',
-    body: 'Predictions, live experiences and reflections you add in an Event Room appear here, together with capsules linked to an event.',
+    body: 'Early reflections, live experiences and after-event notes you add in an Event Room appear here, together with capsules linked to an event.',
   },
 };
 

@@ -87,8 +87,8 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   TT_WRONG_CAPSULE: 'This request does not belong to the specified capsule.',
 
   // Events
-  TT_PREDICTION_CUTOFF: 'The prediction cutoff time for this event has passed.',
-  TT_PREDICTION_FROZEN: 'Predictions for this event are frozen and can no longer be submitted.',
+  TT_PREDICTION_CUTOFF: 'The early contribution cutoff time for this event has passed.',
+  TT_PREDICTION_FROZEN: 'Contributions for this event are sealed and can no longer be submitted.',
   TT_EVENT_WINDOW: 'The live experience window is closed or not yet open.',
   TT_REFLECTION_NOT_OPEN: 'Reflections can only be submitted after the event has ended.',
   TT_PHASE_DISALLOWS: 'The current event room phase does not allow this record type.',

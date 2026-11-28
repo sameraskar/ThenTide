@@ -27,6 +27,9 @@ const LAYOUT_CLASSES = {
 /** Hover cue for inactive rail items only (the active now-text label must stay on bg-bg). */
 const RAIL_HOVER = 'hover:bg-surface-alt';
 
+/** Modest visual emphasis for the Try the Demo entry in rail navigation. */
+const RAIL_FEATURED_INACTIVE = 'border border-border bg-surface font-semibold text-text hover:bg-surface-alt';
+
 const MARKER_CLASSES = {
   bar: 'absolute inset-x-3 top-0 h-0.5 rounded-full bg-now',
   rail: 'absolute inset-y-2 left-0 w-0.5 rounded-full bg-now',
@@ -38,6 +41,7 @@ export function NavLinks({ items, layout }: NavLinksProps) {
     <ul className={cx('flex', layout === 'bar' ? 'w-full flex-row' : 'flex-col gap-1')}>
       {items.map((item) => {
         const active = isActivePath(pathname, item.href);
+        const featured = layout === 'rail' && item.variant === 'featured';
         return (
           <li key={item.href} className={cx('flex', layout === 'bar' && 'flex-1')}>
             <Link
@@ -48,11 +52,19 @@ export function NavLinks({ items, layout }: NavLinksProps) {
                 ITEM_BASE,
                 LAYOUT_CLASSES[layout],
                 'w-full',
-                active ? 'font-bold text-now-text' : cx('font-normal text-text', layout === 'rail' && RAIL_HOVER),
+                active
+                  ? cx('font-bold text-now-text', featured && 'border border-border')
+                  : featured
+                    ? RAIL_FEATURED_INACTIVE
+                    : cx('font-normal text-text', layout === 'rail' && RAIL_HOVER),
               )}
             >
               {active ? <span aria-hidden="true" className={MARKER_CLASSES[layout]} /> : null}
-              <Icon name={item.icon} size="md" />
+              <Icon
+                name={item.icon}
+                size="md"
+                className={!active && featured ? 'text-accent-text' : undefined}
+              />
               <span>{item.label}</span>
             </Link>
           </li>

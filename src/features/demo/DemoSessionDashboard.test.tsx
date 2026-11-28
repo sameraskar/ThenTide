@@ -58,6 +58,8 @@ describe('DemoSessionDashboard (KH-17)', () => {
     expect(screen.getByRole('heading', { name: 'Beta Vision' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Spring Fair' })).toBeTruthy();
     expect(screen.getByText('Phase: DURING')).toBeTruthy();
+    expect(screen.getByText('✓ Closed: contributions sealed')).toBeTruthy();
+    expect(screen.queryByText(/predictions frozen/i)).toBeNull();
     expect(screen.queryByText(/Quarterly Strategy Huddle|Autonomous Systems/)).toBeNull();
     expect(api.getSandboxDetails).toHaveBeenCalledWith(SANDBOX);
 
@@ -65,6 +67,19 @@ describe('DemoSessionDashboard (KH-17)', () => {
     expect(links).toContain(`/demo/session/${SANDBOX}/capsules/${CAPSULE_FILLING}`);
     expect(links).toContain(`/demo/session/${SANDBOX}/capsules/${CAPSULE_SEALED}`);
     expect(links).toContain(`/demo/session/${SANDBOX}/events/spring-fair`);
+  });
+
+  it('labels BEFORE phase event rooms as accepting Early Reflections', async () => {
+    api.getSandboxDetails.mockResolvedValue(
+      details({
+        events: [
+          { id: 'ev-2', slug: 'autumn-fair', sandboxId: SANDBOX, demoScope: 'sandbox', startsAt: '2026-06-10T10:00:00Z', endsAt: '2026-06-12T10:00:00Z', phase: 'BEFORE', title: 'Autumn Fair' },
+        ],
+      }),
+    );
+
+    render(<DemoSessionDashboard sandboxId={SANDBOX} />);
+    expect(await screen.findByText('● Active: accepting Early Reflections')).toBeTruthy();
   });
 
   it('displays a dismissible sandbox exploration guide and allows restoring it', async () => {

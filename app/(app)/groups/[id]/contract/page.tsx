@@ -48,6 +48,14 @@ const CONTRIBUTION_TYPES: ContributionType[] = [
   'video_link',
 ];
 
+const CONTRIBUTION_TYPE_LABELS: Record<ContributionType, string> = {
+  text: 'Text notes',
+  prediction: 'Expectations',
+  photo: 'Photos',
+  source_link: 'Source links',
+  video_link: 'Video links',
+};
+
 export default function GroupContractPage({ params }: PageProps) {
   const { id } = use(params);
 
@@ -317,7 +325,7 @@ export default function GroupContractPage({ params }: PageProps) {
                           onChange={() => toggleType(t)}
                           className="h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-teal)]"
                         />
-                        <span className="capitalize">{t.replace('_', ' ')}</span>
+                        <span>{CONTRIBUTION_TYPE_LABELS[t] ?? t.replace('_', ' ')}</span>
                       </label>
                     ))}
                   </div>

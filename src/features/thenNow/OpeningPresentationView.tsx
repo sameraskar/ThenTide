@@ -102,7 +102,7 @@ export function OpeningPresentationView({
               No sealed contributions found
             </Heading>
             <Text className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
-              This capsule opened with no preserved text or prediction contributions.
+              This capsule opened with no preserved text or expectation contributions.
             </Text>
             <Link href={backLink as any}>
               <Button variant="secondary">Return</Button>

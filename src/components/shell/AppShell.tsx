@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 import { BottomNav } from './BottomNav';
 import { NavLinks } from './NavLinks';
-import { SECONDARY_NAV } from './navItems';
+import { MOBILE_SECONDARY_NAV } from './navItems';
 import { Sidebar } from './Sidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { TopBar, type ShellVariant } from './TopBar';
@@ -40,7 +40,7 @@ export function AppShell({ variant, children }: AppShellProps) {
         </main>
         <footer className="mx-auto flex w-full min-w-0 max-w-column flex-col gap-6 border-t border-border px-gutter-sm py-6 md:px-gutter-md lg:hidden">
           <nav aria-label="Secondary">
-            <NavLinks items={SECONDARY_NAV} layout="rail" />
+            <NavLinks items={MOBILE_SECONDARY_NAV} layout="rail" />
           </nav>
           <ThemeToggle />
         </footer>

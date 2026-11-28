@@ -407,7 +407,7 @@ export function DemoSessionDashboard({ sandboxId, clockAt }: DemoSessionDashboar
                           <div className={`p-3 rounded-control border ${event.phase === 'BEFORE' ? 'border-accent-text bg-surface-alt' : 'bg-surface-alt border-transparent'}`}>
                             <span className="font-semibold block mb-1 text-text">1. Before Phase</span>
                             <p className="text-text text-[11px]">
-                              {event.phase === 'BEFORE' ? '● Active: accepting Predictions' : '✓ Closed: predictions frozen'}
+                              {event.phase === 'BEFORE' ? '● Active: accepting Early Reflections' : '✓ Closed: contributions sealed'}
                             </p>
                           </div>
                           <div className={`p-3 rounded-control border ${event.phase === 'DURING' ? 'border-accent-text bg-surface-alt' : 'bg-surface-alt border-transparent'}`}>

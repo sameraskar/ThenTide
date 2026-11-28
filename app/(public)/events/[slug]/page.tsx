@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: PageProps<'/events/[slug]'>):
   const valid = isEventSlug(slug);
   return pageMetadata({
     title: valid ? `Event Room: ${titleParam(slug)}` : 'Event Room',
-    description: 'A public Event Room: predictions before, live experiences during, and reflections after.',
+    description: 'A public Event Room: early thoughts before, live experiences during, and reflections after.',
     path: valid ? `/events/${slug}` : '/explore',
   });
 }

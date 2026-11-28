@@ -1,9 +1,9 @@
-// Expanded sidebar at 1024 px and up (Req 18.13): the same five primary items as the bottom nav, then the
+// Expanded sidebar at 1024 px and up (Req 18.13): primary links (with Try the Demo directly below Home),
 // secondary links and the theme control, in the same tokens and icon family. Server-rendered; hidden below lg.
 import { cx } from '@/components/ui/cx';
 
 import { NavLinks } from './NavLinks';
-import { PRIMARY_NAV, SECONDARY_NAV } from './navItems';
+import { SECONDARY_NAV, SIDEBAR_PRIMARY_NAV } from './navItems';
 import { ThemeToggle } from './ThemeToggle';
 
 export function Sidebar({ className }: { className?: string }) {
@@ -16,7 +16,7 @@ export function Sidebar({ className }: { className?: string }) {
       )}
     >
       <nav aria-label="Primary">
-        <NavLinks items={PRIMARY_NAV} layout="rail" />
+        <NavLinks items={SIDEBAR_PRIMARY_NAV} layout="rail" />
       </nav>
       <nav aria-label="Secondary" className="border-t border-border pt-6">
         <NavLinks items={SECONDARY_NAV} layout="rail" />

@@ -68,11 +68,7 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
   const isDuringPhase = event.phase === 'DURING';
 
   // Local timezone format
-  const localCutoffStr = new Date(event.prediction_cutoff_at).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZoneName: 'short',
-  });
+  const localCutoffStr = formatLocal(new Date(event.prediction_cutoff_at));
 
   const handleFollowToggle = async () => {
     if (!data.currentUserId) {
@@ -235,7 +231,7 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
                 Current: {event.phase}
               </Badge>
               {event.predictions_frozen && (
-                <Badge tone="now">Predictions frozen</Badge>
+                <Badge tone="now">Contributions sealed</Badge>
               )}
             </div>
             <Heading as="h1" className="text-3xl font-bold tracking-tight">
@@ -264,41 +260,41 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
               <span className="font-medium">{formatLocal(new Date(event.ends_at))}</span>
             </div>
             <div>
-              <span className="text-[var(--color-ink-muted)]">Prediction Cutoff: </span>
+              <span className="text-[var(--color-ink-muted)]">Contribution Cutoff: </span>
               <span className="font-medium text-warning">{localCutoffStr}</span>
             </div>
           </div>
           {event.predictions_frozen && (
             <div className="text-xs text-warning bg-warning/10 p-2 rounded">
-              Predictions for this event froze at <strong>{localCutoffStr}</strong>. New predictions can no longer be recorded.
+              Early contributions for this event sealed at <strong>{localCutoffStr}</strong>. New before-event thoughts can no longer be recorded.
             </div>
           )}
         </div>
       </div>
 
-      {/* After Phase: Prediction vs Outcome Display (Req 9.18, 9.19) */}
+      {/* After Phase: Reflection vs What Actually Happened Display (Req 9.18, 9.19) */}
       {isAfterPhase && (
         <Card padding="md" className="space-y-4 border-l-4 border-l-[var(--color-accent)] bg-[var(--color-surface-alt)]">
-          <Heading as="h3" className="text-lg">Event Outcome & Your Prediction</Heading>
+          <Heading as="h3" className="text-lg">What Actually Happened &amp; Your Reflection</Heading>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 p-3 rounded bg-[var(--color-surface)] border border-[var(--color-border)]">
-              <Text tone="muted" className="text-xs uppercase font-semibold">Official Outcome</Text>
+              <Text tone="muted" className="text-xs uppercase font-semibold">What Actually Happened</Text>
               <Text className="text-sm">
-                {event.outcome_summary ?? 'The curated outcome summary for this event is being finalized.'}
+                {event.outcome_summary ?? 'A summary of what actually happened is being finalized.'}
               </Text>
             </div>
             <div className="space-y-1 p-3 rounded bg-[var(--color-surface)] border border-[var(--color-border)]">
-              <Text tone="muted" className="text-xs uppercase font-semibold">Your Original Prediction</Text>
+              <Text tone="muted" className="text-xs uppercase font-semibold">Your Original Reflection</Text>
               {data.userPrediction ? (
                 <div className="space-y-1">
                   <Text className="text-sm font-medium">{data.userPrediction.body}</Text>
                   <Text tone="muted" className="text-xs">
-                    Recorded {formatLocal(new Date(data.userPrediction.created_at))} (Frozen)
+                    Recorded {formatLocal(new Date(data.userPrediction.created_at))} (Sealed)
                   </Text>
                 </div>
               ) : (
                 <Text tone="muted" className="text-sm italic">
-                  No prediction was recorded for this event.
+                  No early reflection was recorded for this event.
                 </Text>
               )}
             </div>
@@ -336,8 +332,8 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
           <Heading as="h3" className="text-base font-semibold">
             {isBeforePhase
               ? event.predictions_frozen
-                ? 'Predictions Frozen'
-                : 'Record Your Prediction'
+                ? 'Contributions Sealed'
+                : 'Record Your Thoughts'
               : isDuringPhase
               ? 'Share a Live Experience'
               : 'Add an Event Reflection'}
@@ -349,7 +345,7 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
 
         {isBeforePhase && event.predictions_frozen ? (
           <Text tone="muted" className="text-sm italic py-2">
-            The cutoff for predictions has passed. You may participate in the discussion below.
+            The cutoff for early reflections has passed. You may participate in the discussion below.
           </Text>
         ) : (
           <div className="space-y-3">
@@ -363,7 +359,7 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
                     checked={recordSubkind === 'prediction'}
                     onChange={() => setRecordSubkind('prediction')}
                   />
-                  <span>Prediction</span>
+                  <span>Early reflection</span>
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -385,7 +381,7 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
               rows={3}
               placeholder={
                 isBeforePhase
-                  ? 'What do you predict will happen? (1-2000 characters)'
+                  ? 'What are your thoughts, hopes, or expectations right now? (1-2000 characters)'
                   : isDuringPhase
                   ? 'What are you witnessing right now? (1-2000 characters)'
                   : 'Looking back now, what remains? (1-2000 characters)'
@@ -446,13 +442,13 @@ export function EventRoomView({ initialData }: EventRoomViewProps) {
                       <Badge tone="accent">Preserved record</Badge>
                       <Badge tone="neutral">
                         {rec.kind === 'prediction'
-                          ? 'Prediction'
+                          ? 'Early reflection'
                           : rec.kind === 'live_experience'
                           ? 'Live experience'
                           : 'Reflection'}
                       </Badge>
                       {rec.kind === 'prediction' && event.predictions_frozen && (
-                        <Badge tone="now">Predictions frozen</Badge>
+                        <Badge tone="now">Contributions sealed</Badge>
                       )}
                       <span className="font-medium text-[var(--color-ink)]">
                         {rec.author_name ?? rec.author_handle ?? 'Anonymous'}
