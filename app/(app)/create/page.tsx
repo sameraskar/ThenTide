@@ -4,7 +4,6 @@ import { PageHeader } from '@/components/page/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { LinkButton } from '@/components/ui/LinkButton';
-import { StatusLabel } from '@/components/ui/StatusLabel';
 import { Heading, Text } from '@/components/ui/Text';
 
 export const metadata: Metadata = { title: 'Create' };
@@ -16,11 +15,7 @@ export default function CreatePage() {
         eyebrow="Create"
         title="What do you want to keep for later?"
         description="Choose a personal capsule for yourself, or a group capsule that its members fill and open together."
-      >
-        <div>
-          <StatusLabel kind="pending" label="Placeholder screen" />
-        </div>
-      </PageHeader>
+      />
       <div className="grid min-w-0 gap-4 md:grid-cols-2">
         <Card as="section" aria-labelledby="create-personal" className="flex flex-col gap-3">
           <Icon name="lock" className="text-accent" />

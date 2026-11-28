@@ -37,6 +37,8 @@ export interface TimelineItem {
   mediaUrl?: string;
   mediaDescription?: string;
   continuations?: BranchContinuation[];
+  /** Demo_Clock of the item's Demo_Sandbox (ISO 8601 UTC); null or absent for records outside a sandbox. Sandbox items are grouped against it. */
+  sandboxClockAt?: string | null;
 }
 
 export interface TimelineGrouping {

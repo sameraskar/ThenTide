@@ -158,3 +158,16 @@ describe('DemoSessionNav exit', () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 });
+
+describe('DemoSessionNav layout (judge review 2026-11-26)', () => {
+  it('renders the sandbox controls in normal flow, not stuck over the page content', async () => {
+    render(<DemoSessionNav sandboxId={OLD_ID} initialClockAt="2026-06-05T12:00:00Z" />);
+    const header = screen.getByTestId('sandbox-controls');
+    // The app TopBar is the only sticky header; a second sticky/fixed bar stacked on it and covered headings and card tops while scrolling.
+    expect(header.className).not.toMatch(/\b(sticky|fixed|absolute)\b/);
+    expect(header.className).not.toMatch(/\btop-0\b/);
+    expect(await screen.findByRole('button', { name: /fast-forward to opening/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /reset sandbox/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /exit sandbox/i })).toBeTruthy();
+  });
+});

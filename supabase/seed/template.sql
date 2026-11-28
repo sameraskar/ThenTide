@@ -255,13 +255,17 @@ begin
     (v_cap_kelp_id,   v_p6,             v_kelp_sealed_time, 'template')
   on conflict (capsule_id, user_id) do nothing;
 
-  -- Active pending early-open request on Project Milestone Horizons (v_p2 voted ACCEPT; v_p1 ready for simulated vote)
+  -- Active pending early-open request on Project Milestone Horizons (the requester, i.e. the operator placeholder, and v_p2 voted ACCEPT; v_p1 ready for simulated vote)
   insert into public.early_open_requests (id, capsule_id, requested_by, proposed_open_at, status, created_at, expires_at, demo_scope)
   values (v_eor_id, v_cap_sealed_id, v_placeholder_id, '2026-06-08T12:00:00Z'::timestamptz, 'PENDING', v_initial_clock, '2026-06-08T12:00:00Z'::timestamptz, 'template')
   on conflict (id) do nothing;
 
   insert into public.early_open_votes (request_id, capsule_id, voter_id, decision, voted_at, simulated, demo_scope)
-  values (v_eor_id, v_cap_sealed_id, v_p2, 'ACCEPT', v_initial_clock, false, 'template')
+  values
+    (v_eor_id, v_cap_sealed_id, v_p2,             'ACCEPT', v_initial_clock, false, 'template'),
+    -- 2026-11-26: the requester is on the frozen roster (creator), so unanimity needs the operator's vote too. The operator cannot vote in the sandbox UI
+    -- and an anonymous Demo_Session_Identity cannot call vote_early_open_request, so the template records the requester's ACCEPT (cloned to the operator).
+    (v_eor_id, v_cap_sealed_id, v_placeholder_id, 'ACCEPT', v_initial_clock, false, 'template')
   on conflict (request_id, voter_id) do nothing;
 
   -- Contributions across FILLING, SEALED, and OPENED template capsules

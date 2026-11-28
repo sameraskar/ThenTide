@@ -273,7 +273,11 @@ describe(`${WRAPPER_FILE}: service-role-only public wrappers`, () => {
         expect(internal, 'internal function').toBeDefined();
         expect(w!.params).toEqual(internal!.params);
         expect(w!.returns).toBe(internal!.returns);
-        expect(internal!.file < WRAPPER_FILE).toBe(true);
+        // The internal function must have been originally defined before the wrapper file.
+        // A corrective replacement (CREATE OR REPLACE) in a later migration keeps the same
+        // signature, so we check that any definition of it exists before the wrapper.
+        const anyBefore = allDefs.some((d) => d.schema === schema && d.name === internalName && d.file < WRAPPER_FILE);
+        expect(anyBefore, `${schema}.${internalName} must have a definition before ${WRAPPER_FILE}`).toBe(true);
       });
 
       it('calls exactly one schema-qualified function (the internal one) with the parameters in order', () => {

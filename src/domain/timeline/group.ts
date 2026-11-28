@@ -29,7 +29,19 @@ export function filterTimeline(items: TimelineItem[], filter: TimelineFilter = '
 }
 
 /**
+ * Reference time of one item: the Demo_Clock of its Demo_Sandbox when the item carries one (Req 20.11), otherwise real time (nowMs).
+ */
+export function referenceTimeMs(item: TimelineItem, nowMs: number): number {
+  if (item.sandboxClockAt) {
+    const clockMs = Date.parse(item.sandboxClockAt);
+    if (Number.isFinite(clockMs)) return clockMs;
+  }
+  return nowMs;
+}
+
+/**
  * Groups timeline items into Past, Now and Future based on local calendar day boundaries in timeZone (Req 17.1, Property 29).
+ * Each item is compared with its own reference time (referenceTimeMs): sandbox items with their Demo_Clock, every other item with nowMs.
  */
 export function groupTimeline(
   items: TimelineItem[],
@@ -38,20 +50,20 @@ export function groupTimeline(
   filter: TimelineFilter = 'All',
 ): TimelineGrouping {
   const filtered = filterTimeline(items, filter);
-  const nowDate = new Date(nowMs);
-  const todayStr = getLocalDateString(nowDate, timeZone);
 
   const past: TimelineItem[] = [];
   const now: TimelineItem[] = [];
   const future: TimelineItem[] = [];
 
   for (const item of filtered) {
+    const refMs = referenceTimeMs(item, nowMs);
+    const todayStr = getLocalDateString(new Date(refMs), timeZone);
     const itemDate = new Date(item.timestamp);
     const itemDayStr = getLocalDateString(itemDate, timeZone);
 
     if (itemDayStr === todayStr) {
       now.push(item);
-    } else if (itemDate.getTime() < nowMs) {
+    } else if (itemDate.getTime() < refMs) {
       past.push(item);
     } else {
       future.push(item);

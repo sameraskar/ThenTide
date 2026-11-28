@@ -133,6 +133,9 @@ const CORRECTIVE_REPLACEMENTS: Record<string, string[]> = {
   'public.cancel_capsule(uuid)': ['0016', '0036', '0041'],
   'public.list_my_group_capsules()': ['0040', '0043'],
   'app.materialize_sandbox(uuid)': ['0028', '0045', '0046'],
+  'public.demo_simulate_vote(uuid, uuid, uuid, text)': ['0028', '0048'],
+  'public.get_timeline(text, text, int)': ['0011', '0049'],
+  'private.process_due_transitions(int)': ['0018', '0050'],
 };
 
 /** Qualified names that legitimately have more than one live overload (none today). */

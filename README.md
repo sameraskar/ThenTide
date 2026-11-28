@@ -117,6 +117,8 @@ Both demo experiences are accessible from `/demo`:
 1. **Showcase Mode (`/demo/showcase`):** Read-only public walkthrough comparing sealed before-opening capsules, opened group/annual capsules, Event Room records, and Then-vs-Now presentations with zero sign-up required.
 2. **Interactive Sandbox Mode (`/demo` → Mode 2):** Complete the Turnstile challenge to launch a private anonymous sandbox session at `/demo/session/<id>`. Use the header **Sandbox Controls** to advance the **Demo Clock**, simulate demo persona invitation acceptances and early-opening votes, or reset the sandbox back to its template baseline. Sandboxes expire automatically after 24 hours (capped at 1 active sandbox per session and 200 active sandboxes platform-wide).
 
+**Known MVP limitation (early-opening votes in the sandbox):** the sandbox operator cannot cast their own early-opening vote in the sandbox. The sandbox pages have no vote control for the operator, and the voting RPC accepts registered (non-anonymous) users only. The demo template therefore records the requester's (operator's) acceptance, and the operator completes the unanimous decision by simulating the remaining persona vote. Sandboxes started before that template row existed keep a request that cannot reach unanimity; use **Reset Sandbox** to start from the current template. Registered users vote normally on their own group capsules.
+
 ---
 
 ## Kiro spec-driven workflow and competition evidence

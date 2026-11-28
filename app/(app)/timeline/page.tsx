@@ -27,6 +27,26 @@ import { messageFor } from '@/lib/errors';
 
 const FILTERS: readonly TimelineFilter[] = ['All', 'Mine', 'Groups', 'Events'] as const;
 
+// Empty state per filter: a filtered view with no match must not claim that the whole timeline is empty.
+const EMPTY_COPY: Record<TimelineFilter, { heading: string; body: string }> = {
+  All: {
+    heading: 'Your timeline is waiting.',
+    body: 'Create your first personal capsule to preserve your thoughts, predictions and reflections at this moment.',
+  },
+  Mine: {
+    heading: 'Nothing you created yet.',
+    body: 'Capsules you create and event records you write appear here.',
+  },
+  Groups: {
+    heading: 'No group capsules on your timeline.',
+    body: 'Group capsules you belong to appear here once you create one or accept an invitation.',
+  },
+  Events: {
+    heading: 'No event records on your timeline.',
+    body: 'Predictions, live experiences and reflections you add in an Event Room appear here, together with capsules linked to an event.',
+  },
+};
+
 export default function TimelinePage() {
   const [filter, setFilter] = useState<TimelineFilter>('All');
   const [items, setItems] = useState<TimelineItem[]>([]);
@@ -53,6 +73,16 @@ export default function TimelinePage() {
   const timeZone = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'UTC';
   const grouping = groupTimeline(items, Date.now(), timeZone, filter);
   const hasItems = items.length > 0;
+
+  // Sandbox items are grouped against their Demo_Clock (groupTimeline / referenceTimeMs); every other item against real time. When every item comes
+  // from a sandbox (the demo operator's view) the present marker shows that clock, labelled as a simulation (Req 20.5); otherwise the real date.
+  const sandboxClock = hasItems && items.every((i) => i.sandboxClockAt) ? (items[0]?.sandboxClockAt ?? null) : null;
+  const presentDate = sandboxClock ? new Date(sandboxClock) : new Date();
+  const presentLabel = sandboxClock
+    ? `Simulation clock, ${formatLocal(presentDate, timeZone)}`
+    : `Today, ${formatLocal(presentDate, timeZone)}`;
+  const metaFor = (item: TimelineItem) =>
+    `${formatLocal(new Date(item.timestamp), timeZone)}${item.sandboxClockAt ? ' (Simulation)' : ''}`;
 
   return (
     <div className="flex min-w-0 max-w-3xl flex-col gap-8">
@@ -131,9 +161,15 @@ export default function TimelinePage() {
                   >
                     <TimelineCard
                       title={item.title}
-                      meta={formatLocal(new Date(item.timestamp), timeZone)}
+                      meta={metaFor(item)}
                       caption={item.summary}
-                      status={<StatusLabel kind="sealed" label="Sealed" />}
+                      status={
+                        item.kind === 'capsule_sealed' ? (
+                          <StatusLabel kind="sealed" label="Sealed" />
+                        ) : (
+                          <StatusLabel kind="filling" label="Filling" />
+                        )
+                      }
                     />
                   </TimelineNode>
                 ))}
@@ -141,13 +177,39 @@ export default function TimelinePage() {
             </TimelineGroup>
           ) : null}
 
-          {/* Present Marker ("Now") */}
-          <div className="my-4">
-            <PresentMarker
-              dateTime={new Date().toISOString()}
-              dateLabel={`Today, ${formatLocal(new Date(), timeZone)}`}
-            />
-          </div>
+          {/* Now: items of the current local day with the present marker (Req 17.1). Before 2026-11-26 the Now group was computed but never rendered,
+              so items dated today disappeared; the marker alone is kept when there are none. */}
+          {grouping.now.length > 0 ? (
+            <TimelineGroup
+              period="now"
+              headingAs="h2"
+              present={{ dateTime: presentDate.toISOString(), dateLabel: presentLabel }}
+            >
+              {grouping.now.map((item) => (
+                <TimelineNode key={item.id} period="now" accessibleLabel={`Today: ${item.title}`}>
+                  <TimelineCard
+                    title={item.title}
+                    meta={metaFor(item)}
+                    caption={item.summary}
+                    status={
+                      item.kind === 'capsule_sealed' ? (
+                        <StatusLabel kind="sealed" label="Sealed" />
+                      ) : item.kind === 'capsule_opened' ? (
+                        <StatusLabel kind="opened" label="Opened" />
+                      ) : undefined
+                    }
+                  />
+                </TimelineNode>
+              ))}
+            </TimelineGroup>
+          ) : (
+            <div className="my-4">
+              <PresentMarker
+                dateTime={presentDate.toISOString()}
+                dateLabel={presentLabel}
+              />
+            </div>
+          )}
 
           {/* Past Section */}
           {grouping.past.length > 0 ? (
@@ -162,7 +224,7 @@ export default function TimelinePage() {
                     <div className="flex flex-col gap-2">
                       <TimelineCard
                         title={item.title}
-                        meta={formatLocal(new Date(item.timestamp), timeZone)}
+                        meta={metaFor(item)}
                         caption={item.summary}
                         status={
                           item.kind === 'capsule_opened' ? (
@@ -188,10 +250,10 @@ export default function TimelinePage() {
           <Card as="section" className="flex flex-col items-center justify-center p-8 text-center">
             <Icon name="archive" size="lg" className="mb-3 text-text-muted" />
             <Heading as="h2" id="timeline-empty-heading">
-              Your timeline is waiting.
+              {EMPTY_COPY[filter].heading}
             </Heading>
             <Text tone="muted" className="mt-1 max-w-md">
-              Create your first personal capsule to preserve your thoughts, predictions and reflections at this moment.
+              {EMPTY_COPY[filter].body}
             </Text>
             <div className="mt-4">
               <LinkButton href="/create/personal" icon="plus">

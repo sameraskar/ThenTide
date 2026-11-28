@@ -153,7 +153,9 @@ export function DemoSessionNav({ sandboxId, initialClockAt }: DemoSessionNavProp
   const shortDate = (iso: string | null) => (iso ? formatLocal(new Date(iso)) : 'n/a');
 
   return (
-    <header className="border-b border-border bg-surface sticky top-0 z-30 flex flex-col">
+    // In normal flow (not sticky): the app TopBar is already sticky at top 0, and this multi-row control header (banner, wrapping buttons, optional custom-date
+    // and error rows) stuck on top of it and covered page headings while scrolling. The controls stay at the top of every sandbox page.
+    <header data-testid="sandbox-controls" className="border-b border-border bg-surface flex flex-col">
       <DemoBanner mode="simulation" clockDisplay={clockFormatted} />
 
       <div className="max-w-6xl mx-auto w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">

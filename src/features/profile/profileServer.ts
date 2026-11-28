@@ -29,6 +29,10 @@ export async function getStoredTheme(): Promise<{ userId: string; theme: ThemePr
     const { data: claimsData } = await supabase.auth.getClaims();
     const userId = claimsData?.claims?.sub;
     if (!userId) return null;
+    // Anonymous Demo_Session_Identities (interactive demo) have a demo_operator profile whose theme_preference is only a column default (for sessions
+    // created before 0047: 'system'). Applying it switched a Light first paint to the OS theme after hydration. Only real users have a stored
+    // preference to restore; demo visitors keep the next-themes value (default Light, or what they pick in this browser).
+    if (claimsData?.claims?.is_anonymous === true) return null;
     const { data, error } = await supabase
       .from('profiles')
       .select('theme_preference')
