@@ -33,6 +33,8 @@ const PUBLIC_EXACT: ReadonlySet<string> = new Set([
   '/verify-email',
   AUTH_CALLBACK_PATH,
   '/explore',
+  '/privacy',
+  '/terms',
   '/demo',
 ]);
 

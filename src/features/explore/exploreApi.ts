@@ -4,7 +4,7 @@
 
 import { createClient } from '@/lib/supabase/client';
 import { toAppError, type AppError } from '@/lib/errors';
-import type { EventCategory, EventPhase } from '@/domain/events/types';
+import type { EventPhase } from '@/domain/events/types';
 
 export interface ApiResult<T> {
   ok: boolean;
@@ -16,7 +16,8 @@ export interface ExploreEventItem {
   id: string;
   slug: string;
   title: string;
-  category: EventCategory;
+  /** Database event enum value, formatted for display by the shared category-label helper. */
+  category: string;
   starts_at: string;
   ends_at: string;
   prediction_cutoff_at: string;

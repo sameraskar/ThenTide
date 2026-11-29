@@ -277,6 +277,23 @@ describe('KH-12: showcase.sql content and consistency with template.sql', () => 
     expect(showcase.indexOf("disable_exception('demo_seed')")).toBeGreaterThan(showcase.lastIndexOf('insert into public.'));
   });
 
+  it('keeps the Kelp capsule lifecycle in chronological order', () => {
+    const capsules = parseInserts(showcase).filter((insert) => insert.table === 'capsules');
+    const kelpInsert = capsules.find((insert) => {
+      const titleIdx = insert.columns.indexOf('title');
+      return insert.rows.some((row) => (row[titleIdx] ?? '').includes('Pacific Kelp Reef Recovery Pact'));
+    })!;
+    const titleIdx = kelpInsert.columns.indexOf('title');
+    const createdIdx = kelpInsert.columns.indexOf('created_at');
+    const sealedIdx = kelpInsert.columns.indexOf('sealed_at');
+    const openedIdx = kelpInsert.columns.indexOf('opened_at');
+    const kelp = kelpInsert.rows.find((row) => (row[titleIdx] ?? '').includes('Pacific Kelp Reef Recovery Pact'))!;
+
+    expect((kelp[createdIdx] ?? '').trim()).toBe('v_filling_started');
+    expect((kelp[sealedIdx] ?? '').trim()).toBe('v_sealed_at');
+    expect((kelp[openedIdx] ?? '').trim()).toBe('v_opens_at');
+  });
+
   it('the sealed and opened snapshots use the roster rules: frozen_at = sealed_at, opens_at = sealed_at + P6M, children inserted after their parent capsule', () => {
     expect(showcase).toMatch(/v_sealed_at timestamptz := '2026-04-01T12:00:00Z'/);
     expect(showcase).toMatch(/v_opens_at timestamptz := '2026-10-01T12:00:00Z'/);

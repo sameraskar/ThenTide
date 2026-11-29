@@ -64,7 +64,7 @@ export default function CreatePersonalPage() {
     <div className="flex min-w-0 max-w-2xl flex-col gap-8">
       <PageHeader
         eyebrow="New personal capsule"
-        title="A timeline for your thoughts, questions, and tomorrows."
+        title="Create a Personal Capsule"
         description="Preserve what you think, expect and feel right now. It starts private and stays sealed until its opening date."
       />
 

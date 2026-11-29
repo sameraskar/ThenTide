@@ -5,6 +5,8 @@
 // the page (no overflow-x masking, Req 18.15).
 import type { ReactNode } from 'react';
 
+import { BRAND } from '@/config/brand';
+
 import { BottomNav } from './BottomNav';
 import { NavLinks } from './NavLinks';
 import { MOBILE_SECONDARY_NAV } from './navItems';
@@ -38,11 +40,24 @@ export function AppShell({ variant, children }: AppShellProps) {
         >
           {children}
         </main>
-        <footer className="mx-auto flex w-full min-w-0 max-w-column flex-col gap-6 border-t border-border px-gutter-sm py-6 md:px-gutter-md lg:hidden">
-          <nav aria-label="Secondary">
-            <NavLinks items={MOBILE_SECONDARY_NAV} layout="rail" />
-          </nav>
-          <ThemeToggle />
+        <footer className="mx-auto flex w-full min-w-0 max-w-column flex-col gap-6 border-t border-border px-gutter-sm py-6 md:px-gutter-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 font-sans text-meta text-text-muted">
+            <nav aria-label="Legal" className="flex items-center gap-4">
+              <a href="/privacy" className="hover:text-text hover:underline">
+                Privacy
+              </a>
+              <a href="/terms" className="hover:text-text hover:underline">
+                Terms
+              </a>
+            </nav>
+            <span>© 2026 {BRAND.productName}</span>
+          </div>
+          <div className="flex flex-col gap-6 lg:hidden">
+            <nav aria-label="Secondary">
+              <NavLinks items={MOBILE_SECONDARY_NAV} layout="rail" />
+            </nav>
+            <ThemeToggle />
+          </div>
         </footer>
       </div>
       <BottomNav />

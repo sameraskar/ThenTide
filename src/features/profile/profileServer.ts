@@ -18,21 +18,22 @@ function str(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/** A verified full-user subject, excluding anonymous Demo_Session_Identities. */
+export function fullUserIdFromClaims(claims: { sub?: unknown; is_anonymous?: unknown } | null | undefined): string | null {
+  return typeof claims?.sub === 'string' && claims.sub !== '' && claims.is_anonymous !== true ? claims.sub : null;
+}
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
 /**
- * The caller's stored theme preference for the client bootstrap (design "Theme preference": the Profile is the
- * source, next-themes' local storage mirrors it). Selects only `theme_preference` (granted by 0005). Returns
- * null on no session, no real-user profile row or any error, so the caller does nothing.
+ * Reads the optional profile-backed theme for an already verified full user. A missing or unavailable profile is
+ * a theme-bootstrap fallback, never an indication that the caller is signed out.
  */
-export async function getStoredTheme(): Promise<{ userId: string; theme: ThemePreference } | null> {
+export async function getStoredThemeForUser(
+  supabase: ServerClient,
+  userId: string,
+): Promise<{ userId: string; theme: ThemePreference } | null> {
   try {
-    const supabase = await createClient();
-    const { data: claimsData } = await supabase.auth.getClaims();
-    const userId = claimsData?.claims?.sub;
-    if (!userId) return null;
-    // Anonymous Demo_Session_Identities (interactive demo) have a demo_operator profile whose theme_preference is only a column default (for sessions
-    // created before 0047: 'system'). Applying it switched a Light first paint to the OS theme after hydration. Only real users have a stored
-    // preference to restore; demo visitors keep the next-themes value (default Light, or what they pick in this browser).
-    if (claimsData?.claims?.is_anonymous === true) return null;
     const { data, error } = await supabase
       .from('profiles')
       .select('theme_preference')
@@ -42,6 +43,23 @@ export async function getStoredTheme(): Promise<{ userId: string; theme: ThemePr
     if (error || !data) return null;
     const theme = THEME_PREFERENCES.find((t) => t === (data as Record<string, unknown>).theme_preference);
     return theme ? { userId, theme } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The caller's stored theme preference for the client bootstrap (design "Theme preference": the Profile is the
+ * source, next-themes' local storage mirrors it). Returns null on no session, no real-user profile row or any
+ * error, so the caller retains the existing safe theme fallback.
+ */
+export async function getStoredTheme(): Promise<{ userId: string; theme: ThemePreference } | null> {
+  try {
+    const supabase = await createClient();
+    const { data: claimsData } = await supabase.auth.getClaims();
+    const userId = fullUserIdFromClaims(claimsData?.claims);
+    if (!userId) return null;
+    return getStoredThemeForUser(supabase, userId);
   } catch {
     return null;
   }

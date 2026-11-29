@@ -127,7 +127,7 @@ begin
   ) values (
     v_kelp_cap_id, 'group', v_p4, 'Pacific Kelp Reef Recovery Pact', 'Six-month ecological baseline, dive logs, and post-season canopy harvest outcome.',
     'OPENED', 'PUBLIC_ON_OPENING', 'P30D', 'P6M',
-    v_filling_started, v_sealed_at, v_sealed_at, v_opens_at, v_opens_at, v_opens_at, v_opens_at, 1, v_opens_at,
+    v_filling_started, v_sealed_at, v_sealed_at, v_opens_at, v_opens_at, v_opens_at, v_opens_at, 1, v_filling_started,
     'showcase', 'After opening'
   ) on conflict (id) do nothing;
 

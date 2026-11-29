@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Heading, Text } from '@/components/ui/Text';
 import { formatLocal } from '@/domain/dates/formatting';
-import { EVENT_CATEGORIES, type EventCategory } from '@/domain/events/types';
+import { EVENT_CATEGORY_OPTIONS, eventCategoryLabel } from '@/domain/events/types';
 import { listExploreEvents, type ExploreEventItem } from './exploreApi';
 
 export function ExploreEventsSection() {
@@ -57,9 +57,9 @@ export function ExploreEventsSection() {
             className="p-2 text-sm rounded border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:outline-none focus:ring-1 focus:ring-[var(--color-ink)]"
           >
             <option value="">All Categories</option>
-            {EVENT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
+            {EVENT_CATEGORY_OPTIONS.map((category) => (
+              <option key={category.value} value={category.value}>
+                {category.label}
               </option>
             ))}
           </select>
@@ -107,7 +107,7 @@ export function ExploreEventsSection() {
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge tone="neutral">{e.category}</Badge>
+                  <Badge tone="neutral">{eventCategoryLabel(e.category)}</Badge>
                   <div className="flex items-center gap-1.5">
                     <Badge tone={e.phase === 'DURING' ? 'accent' : 'neutral'}>
                       {e.phase}

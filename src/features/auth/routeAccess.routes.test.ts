@@ -84,6 +84,8 @@ describe('route stubs and routeAccess', () => {
         '/sign-up',
         '/verify-email',
         '/explore',
+        '/privacy',
+        '/terms',
         '/explore/capsules/[id]',
         '/events/[slug]',
         '/profiles/[handle]',

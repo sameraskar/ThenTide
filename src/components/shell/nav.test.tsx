@@ -94,10 +94,14 @@ describe('AppShell', () => {
     expect(within(banner).getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/notifications');
     expect(within(banner).getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/settings/profile');
 
-    // Mobile footer renders Try the Demo first (lg:hidden), desktop Sidebar renders it in Primary (lg:flex)
     const footer = screen.getByRole('contentinfo');
-    expect(footer.className).toContain('lg:hidden');
-    expect(navLinks(footer).map((a) => a.textContent)).toEqual(['Try the Demo', 'Notifications', 'Settings']);
+    expect(within(footer).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+    expect(within(footer).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+    expect(footer).toHaveTextContent('© 2026 ThenTide');
+
+    // Mobile-only secondary navigation keeps Try the Demo first; desktop uses the Sidebar.
+    const secondary = within(footer).getByRole('navigation', { name: 'Secondary' });
+    expect(navLinks(secondary).map((a) => a.textContent)).toEqual(['Try the Demo', 'Notifications', 'Settings']);
   });
 
   it('offers Sign in and Try the Demo in the public variant for anonymous visitors', () => {
