@@ -1,6 +1,7 @@
 // Client API wrappers for group invitations (Req 6.1, 6.6, 6.9).
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
-import { toAppError, type AppError } from '@/lib/errors';
+import { toAppError } from '@/lib/errors';
 import type { ApiResult } from '@/features/capsules/capsuleApi';
 import type { GroupCapsuleOverview } from '@/features/groups/groupApi';
 
@@ -89,9 +90,9 @@ export async function getInvitationCapsuleOverview(
   }
 }
 
-export async function listUserInvitations(): Promise<ApiResult<UserInvitationItem[]>> {
+export async function listUserInvitations(client?: SupabaseClient): Promise<ApiResult<UserInvitationItem[]>> {
   try {
-    const supabase = createClient();
+    const supabase = client ?? createClient();
     const { data, error } = await supabase
       .from('invitations')
       .select('id, capsule_id, inviter_id, status, created_at, expires_at')

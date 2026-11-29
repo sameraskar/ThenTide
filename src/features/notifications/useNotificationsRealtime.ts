@@ -6,6 +6,8 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
+let nextChannelInstance = 0;
+
 export interface UseNotificationsRealtimeOptions {
   userId?: string | null;
   onNotificationChange?: () => void;
@@ -17,6 +19,7 @@ export function useNotificationsRealtime({
 }: UseNotificationsRealtimeOptions) {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isFallbackMode, setIsFallbackMode] = useState(false);
+  const isSubscribedRef = useRef(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const callbackRef = useRef(onNotificationChange);
   callbackRef.current = onNotificationChange;
@@ -27,16 +30,31 @@ export function useNotificationsRealtime({
 
   useEffect(() => {
     if (!userId) {
+      isSubscribedRef.current = false;
       setIsSubscribed(false);
       setIsFallbackMode(false);
       return;
     }
 
-    const supabase = createClient();
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let supabase: ReturnType<typeof createClient>;
+    try {
+      supabase = createClient();
+    } catch {
+      isSubscribedRef.current = false;
+      setIsSubscribed(false);
+      setIsFallbackMode(true);
+      return;
+    }
 
-    // 1. Setup Channel notifications:<uid> (design line 1040)
-    const channelName = `notifications:${userId}`;
+    let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    isSubscribedRef.current = false;
+
+    // 1. Setup per-hook channel notifications:<uid>:<instance> (design line 1040)
+    // Unique topic per hook instance prevents NotificationBadge and NotificationsList from colliding on
+    // the singleton browser client's channel registry and throwing "cannot add 'postgres_changes' callbacks after 'subscribe()'".
+    nextChannelInstance += 1;
+    const channelName = `notifications:${userId}:${nextChannelInstance}`;
     const channel = supabase.channel(channelName);
     channelRef.current = channel;
 
@@ -50,12 +68,15 @@ export function useNotificationsRealtime({
           filter: `recipient_id=eq.${userId}`,
         },
         () => {
+          if (cancelled) return;
           // Trigger instant refresh on insert / update
           triggerChange();
         }
       )
       .subscribe((status) => {
+        if (cancelled) return;
         if (status === 'SUBSCRIBED') {
+          isSubscribedRef.current = true;
           setIsSubscribed(true);
           setIsFallbackMode(false);
           if (timeoutId) {
@@ -63,6 +84,7 @@ export function useNotificationsRealtime({
             timeoutId = null;
           }
         } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          isSubscribedRef.current = false;
           setIsSubscribed(false);
           setIsFallbackMode(true);
         }
@@ -70,14 +92,20 @@ export function useNotificationsRealtime({
 
     // 2. 10-second subscription timeout fallback (Req 16.14, design line 1043)
     timeoutId = setTimeout(() => {
-      if (!isSubscribed) {
+      if (!cancelled && !isSubscribedRef.current) {
         setIsFallbackMode(true);
       }
     }, 10_000);
 
     return () => {
+      cancelled = true;
+      isSubscribedRef.current = false;
       if (timeoutId) clearTimeout(timeoutId);
-      channel.unsubscribe();
+      if (typeof supabase.removeChannel === 'function') {
+        void supabase.removeChannel(channel).catch(() => {});
+      } else {
+        void channel.unsubscribe();
+      }
       channelRef.current = null;
     };
   }, [userId, triggerChange]);

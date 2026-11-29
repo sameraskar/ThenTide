@@ -151,11 +151,15 @@ export default function GroupContentsPage({ params }: PageProps) {
         <Card padding="md" className="space-y-4">
           <Heading as="h3">Add a Contribution</Heading>
           <form onSubmit={handleAdd} className="space-y-4">
-            <Field label="Content Type">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="group-content-type" className="font-sans text-label text-text">
+                Content Type
+              </label>
               <select
+                id="group-content-type"
                 value={contentType}
                 onChange={(e) => setContentType(e.target.value as ContributionType)}
-                className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)]"
+                className="block w-full min-h-target rounded-control border border-text-muted bg-surface px-3 py-2 font-sans text-body text-text"
               >
                 {allowedTypes.map((t) => (
                   <option key={t} value={t}>
@@ -163,45 +167,44 @@ export default function GroupContentsPage({ params }: PageProps) {
                   </option>
                 ))}
               </select>
-            </Field>
+            </div>
 
             {contentType === 'text' && (
-              <Field label="Your Written Entry" hint="1 to 10,000 characters">
-                <textarea
-                  value={bodyText}
-                  onChange={(e) => setBodyText(e.target.value)}
-                  placeholder="Record what you thought, believed or felt..."
-                  rows={4}
-                  required
-                  className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)]"
-                />
-              </Field>
+              <Field
+                label="Your Written Entry"
+                hint="1 to 10,000 characters"
+                multiline
+                rows={4}
+                required
+                value={bodyText}
+                onChange={(e) => setBodyText(e.target.value)}
+                placeholder="Record what you thought, believed or felt..."
+              />
             )}
 
             {contentType === 'prediction' && (
-              <Field label="Your Expectation" hint="Share what you hope or expect will unfold">
-                <textarea
-                  value={predictionText}
-                  onChange={(e) => setPredictionText(e.target.value)}
-                  placeholder="In the future, I expect that..."
-                  rows={3}
-                  required
-                  className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)]"
-                />
-              </Field>
+              <Field
+                label="Your Expectation"
+                hint="Share what you hope or expect will unfold"
+                multiline
+                rows={3}
+                required
+                value={predictionText}
+                onChange={(e) => setPredictionText(e.target.value)}
+                placeholder="In the future, I expect that..."
+              />
             )}
 
             {contentType === 'video_link' && (
-              <Field label="Video URL" hint="https://...">
-                <input
-                  type="url"
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  placeholder="https://youtube.com/watch?v=..."
-                  required
-                  className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)]"
-                />
-              </Field>
+              <Field
+                label="Video URL"
+                hint="https://..."
+                type="url"
+                required
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://youtube.com/watch?v=..."
+              />
             )}
 
             {contentType === 'photo' && (

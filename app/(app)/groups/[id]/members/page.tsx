@@ -119,16 +119,15 @@ export default function GroupMembersPage({ params }: PageProps) {
           </Text>
           <form onSubmit={handleInvite} className="flex gap-3 items-end">
             <div className="flex-1">
-              <Field label="Member Handle" hint="e.g. alex_chen">
-                <input
-                  type="text"
-                  value={inviteHandle}
-                  onChange={(e) => setInviteHandle(e.target.value)}
-                  placeholder="handle without @"
-                  className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
-                  required
-                />
-              </Field>
+              <Field
+                label="Member Handle"
+                hint="e.g. alex_chen"
+                type="text"
+                value={inviteHandle}
+                onChange={(e) => setInviteHandle(e.target.value)}
+                placeholder="handle without @"
+                required
+              />
             </div>
             <Button type="submit" variant="primary" loading={inviting}>
               Send Invitation

@@ -22,10 +22,16 @@ interface FieldBaseProps {
 }
 
 export type FieldInputProps = FieldBaseProps &
-  Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'required'> & { multiline?: false; ref?: Ref<HTMLInputElement> };
+  Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'required' | 'children'> & {
+    multiline?: false;
+    ref?: Ref<HTMLInputElement>;
+  };
 
 export type FieldTextareaProps = FieldBaseProps &
-  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className' | 'required'> & { multiline: true; ref?: Ref<HTMLTextAreaElement> };
+  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className' | 'required' | 'children'> & {
+    multiline: true;
+    ref?: Ref<HTMLTextAreaElement>;
+  };
 
 export type FieldProps = FieldInputProps | FieldTextareaProps;
 
@@ -69,6 +75,8 @@ export function Field(props: FieldProps) {
       rows = 4,
       ...textareaRest
     } = props;
+    // Strip any untyped children prop before spreading onto <textarea> / <input>.
+    if ('children' in textareaRest) delete (textareaRest as Record<string, unknown>).children;
     control = <textarea {...textareaRest} {...shared} rows={rows} className={cx(CONTROL_CLASSES, 'resize-y')} />;
   } else {
     const {
@@ -84,6 +92,7 @@ export function Field(props: FieldProps) {
       type = 'text',
       ...inputRest
     } = props;
+    if ('children' in inputRest) delete (inputRest as Record<string, unknown>).children;
     control = <input {...inputRest} {...shared} type={type} className={CONTROL_CLASSES} />;
   }
 

@@ -1,4 +1,6 @@
 // Archive Pulse types for Home screen (Req 15.1, 15.4, 15.6, 15.8; design line 618).
+import type { ApiResult } from '@/features/capsules/capsuleApi';
+import type { UserInvitationItem } from '@/features/invitations/invitationApi';
 
 export type ArchivePulseSectionKey =
   | 'filling_capsules'
@@ -63,4 +65,13 @@ export interface SectionState<T> {
   errorMessage: string | null;
   cursor: string | null;
   hasMore: boolean;
+}
+
+export interface HomeDashboardInitialData {
+  filling: ApiResult<{ items: FillingCapsuleItem[]; nextCursor: string | null }>;
+  upcoming: ApiResult<{ items: UpcomingOpeningItem[]; nextCursor: string | null }>;
+  groupActivity: ApiResult<{ items: GroupActivityItem[]; nextCursor: string | null }>;
+  invitations: ApiResult<UserInvitationItem[]>;
+  followedEvents: ApiResult<{ items: FollowedEventItem[]; nextCursor: string | null }>;
+  recentPublic: ApiResult<{ items: RecentPublicCapsuleItem[]; nextCursor: string | null }>;
 }

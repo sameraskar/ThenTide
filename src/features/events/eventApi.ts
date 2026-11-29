@@ -2,6 +2,7 @@
 // Client API operations for Event Rooms (Task 19.7)
 // Requirements: 9.1-9.19, 10.1-10.12, 26.1-26.16
 
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { toAppError, type AppError } from '@/lib/errors';
 import type { EventCategory, EventPhase, EventRecordKind, PredictionSubkind } from '@/domain/events/types';
@@ -66,16 +67,17 @@ export interface EventRoomData {
 
 /**
  * Loads the complete data required to display an Event Room.
+ * Accepts an optional Supabase client so Server Components pass the request-bound server client.
  */
-export async function getEventRoom(slug: string): Promise<ApiResult<EventRoomData>> {
+export async function getEventRoom(slug: string, client?: SupabaseClient): Promise<ApiResult<EventRoomData>> {
   try {
-    const supabase = createClient();
+    const supabase = client ?? createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     // 1. Fetch Event row with explicit column selection (Priority B)
     const { data: eventRow, error: eventErr } = await supabase
       .from('events')
-      .select('id, slug, title, category, description, starts_at, ends_at, prediction_cutoff_at, outcome_summary, parent_event_id, demo_scope, snapshot_phase')
+      .select('id, slug, title, category, starts_at, ends_at, prediction_cutoff_at, outcome_summary, parent_event_id, demo_scope, snapshot_phase')
       .eq('slug', slug)
       .single();
 

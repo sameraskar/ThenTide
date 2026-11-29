@@ -138,28 +138,27 @@ export default function CreateGroupPage() {
 
       {step === 'form' ? (
         <form onSubmit={handleProceedToReview} className="space-y-6">
-          <Field label="Capsule Title" required hint="1 to 120 characters">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Family Milestone 2026, Project Apollo Retrospective"
-              maxLength={120}
-              required
-              className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
-            />
-          </Field>
+          <Field
+            label="Capsule Title"
+            required
+            hint="1 to 120 characters"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Family Milestone 2026, Project Apollo Retrospective"
+            maxLength={120}
+          />
 
-          <Field label="Description (optional)" hint="Context and purpose for invitees">
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="What are we preserving together? Who should join?"
-              maxLength={2000}
-              rows={3}
-              className="w-full px-3 py-2 rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-teal)]"
-            />
-          </Field>
+          <Field
+            label="Description (optional)"
+            hint="Context and purpose for invitees"
+            multiline
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="What are we preserving together? Who should join?"
+            maxLength={2000}
+          />
 
           <div className="space-y-3">
             <Heading as="h3">Filling Period</Heading>

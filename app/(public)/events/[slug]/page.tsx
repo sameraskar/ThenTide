@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { createClient } from '@/lib/supabase/server';
 import { eventSlugOrNotFound } from '@/features/routing/guards';
 import { isEventSlug } from '@/features/routing/params';
 import { pageMetadata, titleParam } from '@/features/seo/metadata';
@@ -19,8 +20,9 @@ export async function generateMetadata({ params }: PageProps<'/events/[slug]'>):
 
 export default async function EventRoomPage({ params }: PageProps<'/events/[slug]'>) {
   const slug = eventSlugOrNotFound((await params).slug);
+  const supabase = await createClient();
 
-  const res = await getEventRoom(slug);
+  const res = await getEventRoom(slug, supabase);
   if (!res.ok || !res.value) {
     notFound();
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/Badge';
@@ -11,6 +11,7 @@ import { LinkButton } from '@/components/ui/LinkButton';
 import { StatusLabel } from '@/components/ui/StatusLabel';
 import { Heading, Text } from '@/components/ui/Text';
 import { BRAND } from '@/config/brand';
+import type { ApiResult } from '@/features/capsules/capsuleApi';
 import { listUserInvitations, type UserInvitationItem } from '@/features/invitations/invitationApi';
 import { getArchivePulseSection } from './homeApi';
 import type {
@@ -18,6 +19,7 @@ import type {
   FillingCapsuleItem,
   FollowedEventItem,
   GroupActivityItem,
+  HomeDashboardInitialData,
   RecentPublicCapsuleItem,
   SectionState,
   UpcomingOpeningItem,
@@ -26,10 +28,9 @@ import type {
 const PROMPT_STORAGE_KEY = 'thentide_home_prompt_dismissed';
 const REFLECTIVE_PROMPT = 'What do you expect to be different by this time next year?'; // 57 chars <= 200 (Req 15.3)
 
-function formatOpeningCountdown(opensAtStr: string): string {
+function formatOpeningCountdown(opensAtStr: string, nowMs: number): string {
   const target = new Date(opensAtStr);
-  const now = new Date();
-  const diffMs = target.getTime() - now.getTime();
+  const diffMs = target.getTime() - nowMs;
   if (diffMs <= 0) return 'Opening now';
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   if (days === 0) {
@@ -44,16 +45,84 @@ function formatOpeningCountdown(opensAtStr: string): string {
   return `Opens in ${days} days`;
 }
 
-function formatSealingCountdown(deadlineStr?: string | null): string | null {
+function formatSealingCountdown(deadlineStr: string | null | undefined, nowMs: number): string | null {
   if (!deadlineStr) return null;
   const target = new Date(deadlineStr);
-  const now = new Date();
-  const diffMs = target.getTime() - now.getTime();
+  const diffMs = target.getTime() - nowMs;
   if (diffMs <= 0) return 'Sealing deadline passed';
   const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
   if (days === 0) return 'Seals today';
   if (days === 1) return 'Seals tomorrow';
   return `Seals in ${days} days`;
+}
+
+function formatHomeDate(isoStr: string, useLocalTimeZone: boolean): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      timeZone: useLocalTimeZone ? undefined : 'UTC',
+    }).format(new Date(isoStr));
+  } catch {
+    return isoStr.slice(0, 10);
+  }
+}
+
+function toInitialSectionState<T>(
+  res?: ApiResult<{ items: T[]; nextCursor: string | null }>,
+): SectionState<T> {
+  if (!res) {
+    return {
+      status: 'loading',
+      items: [],
+      errorMessage: null,
+      cursor: null,
+      hasMore: false,
+    };
+  }
+  if (res.ok) {
+    return {
+      status: 'success',
+      items: res.value.items,
+      errorMessage: null,
+      cursor: res.value.nextCursor,
+      hasMore: res.value.nextCursor !== null,
+    };
+  }
+  return {
+    status: 'error',
+    items: [],
+    errorMessage: res.error.message,
+    cursor: null,
+    hasMore: false,
+  };
+}
+
+function toInitialInvitationsState(res?: ApiResult<UserInvitationItem[]>): {
+  status: 'loading' | 'success' | 'error';
+  items: UserInvitationItem[];
+  errorMessage: string | null;
+} {
+  if (!res) {
+    return {
+      status: 'loading',
+      items: [],
+      errorMessage: null,
+    };
+  }
+  if (res.ok) {
+    return {
+      status: 'success',
+      items: res.value.filter((i) => i.status === 'INVITED'),
+      errorMessage: null,
+    };
+  }
+  return {
+    status: 'error',
+    items: [],
+    errorMessage: res.error.message,
+  };
 }
 
 interface SectionContainerProps {
@@ -125,59 +194,51 @@ function SectionContainer({
   );
 }
 
-export function HomeDashboard() {
+export interface HomeDashboardProps {
+  initialData?: HomeDashboardInitialData;
+  renderedAtIso?: string;
+}
+
+export function HomeDashboard({ initialData, renderedAtIso }: HomeDashboardProps) {
   const [promptDismissed, setPromptDismissed] = useState<boolean>(true);
+  const [hydrated, setHydrated] = useState(false);
+  const initialNowMs = renderedAtIso ? Date.parse(renderedAtIso) : 0;
+  const [nowMs, setNowMs] = useState<number>(() =>
+    Number.isFinite(initialNowMs) && initialNowMs > 0 ? initialNowMs : Date.now(),
+  );
+  const isMountedRef = useRef(true);
 
-  // Archive pulse section states
-  const [filling, setFilling] = useState<SectionState<FillingCapsuleItem>>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-    cursor: null,
-    hasMore: false,
-  });
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-  const [upcoming, setUpcoming] = useState<SectionState<UpcomingOpeningItem>>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-    cursor: null,
-    hasMore: false,
-  });
+  // Archive pulse section states (pre-hydrated from SSR when initialData is passed)
+  const [filling, setFilling] = useState<SectionState<FillingCapsuleItem>>(() =>
+    toInitialSectionState(initialData?.filling),
+  );
 
-  const [groupActivity, setGroupActivity] = useState<SectionState<GroupActivityItem>>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-    cursor: null,
-    hasMore: false,
-  });
+  const [upcoming, setUpcoming] = useState<SectionState<UpcomingOpeningItem>>(() =>
+    toInitialSectionState(initialData?.upcoming),
+  );
 
-  const [invitations, setInvitations] = useState<{
-    status: 'loading' | 'success' | 'error';
-    items: UserInvitationItem[];
-    errorMessage: string | null;
-  }>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-  });
+  const [groupActivity, setGroupActivity] = useState<SectionState<GroupActivityItem>>(() =>
+    toInitialSectionState(initialData?.groupActivity),
+  );
 
-  const [followedEvents, setFollowedEvents] = useState<SectionState<FollowedEventItem>>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-    cursor: null,
-    hasMore: false,
-  });
+  const [invitations, setInvitations] = useState(() =>
+    toInitialInvitationsState(initialData?.invitations),
+  );
 
-  const [recentPublic, setRecentPublic] = useState<SectionState<RecentPublicCapsuleItem>>({
-    status: 'loading',
-    items: [],
-    errorMessage: null,
-    cursor: null,
-    hasMore: false,
-  });
+  const [followedEvents, setFollowedEvents] = useState<SectionState<FollowedEventItem>>(() =>
+    toInitialSectionState(initialData?.followedEvents),
+  );
+
+  const [recentPublic, setRecentPublic] = useState<SectionState<RecentPublicCapsuleItem>>(() =>
+    toInitialSectionState(initialData?.recentPublic),
+  );
 
   const [loadingMore, setLoadingMore] = useState<Record<ArchivePulseSectionKey, boolean>>({
     filling_capsules: false,
@@ -187,8 +248,10 @@ export function HomeDashboard() {
     recent_public_capsules: false,
   });
 
-  // Prompt persistence check
+  // Client hydration + prompt persistence check
   useEffect(() => {
+    setHydrated(true);
+    setNowMs(Date.now());
     try {
       const dismissed = localStorage.getItem(PROMPT_STORAGE_KEY);
       setPromptDismissed(dismissed === 'true');
@@ -212,6 +275,7 @@ export function HomeDashboard() {
     else setLoadingMore((prev) => ({ ...prev, filling_capsules: true }));
 
     const res = await getArchivePulseSection<FillingCapsuleItem>('filling_capsules', cursor);
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setFilling((prev) => ({
         status: 'success',
@@ -235,6 +299,7 @@ export function HomeDashboard() {
     else setLoadingMore((prev) => ({ ...prev, upcoming_openings: true }));
 
     const res = await getArchivePulseSection<UpcomingOpeningItem>('upcoming_openings', cursor);
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setUpcoming((prev) => ({
         status: 'success',
@@ -258,6 +323,7 @@ export function HomeDashboard() {
     else setLoadingMore((prev) => ({ ...prev, group_activity: true }));
 
     const res = await getArchivePulseSection<GroupActivityItem>('group_activity', cursor);
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setGroupActivity((prev) => ({
         status: 'success',
@@ -279,6 +345,7 @@ export function HomeDashboard() {
   const fetchInvitations = useCallback(async () => {
     setInvitations((prev) => ({ ...prev, status: 'loading', errorMessage: null }));
     const res = await listUserInvitations();
+    if (!isMountedRef.current) return;
     if (res.ok) {
       const pending = res.value.filter((i) => i.status === 'INVITED');
       setInvitations({
@@ -300,6 +367,7 @@ export function HomeDashboard() {
     else setLoadingMore((prev) => ({ ...prev, followed_events: true }));
 
     const res = await getArchivePulseSection<FollowedEventItem>('followed_events', cursor);
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setFollowedEvents((prev) => ({
         status: 'success',
@@ -323,6 +391,7 @@ export function HomeDashboard() {
     else setLoadingMore((prev) => ({ ...prev, recent_public_capsules: true }));
 
     const res = await getArchivePulseSection<RecentPublicCapsuleItem>('recent_public_capsules', cursor);
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setRecentPublic((prev) => ({
         status: 'success',
@@ -341,15 +410,46 @@ export function HomeDashboard() {
     setLoadingMore((prev) => ({ ...prev, recent_public_capsules: false }));
   }, []);
 
-  // Initial load
+  // Client fallback load only when SSR initialData was not supplied
   useEffect(() => {
-    fetchFilling();
-    fetchUpcoming();
-    fetchGroupActivity();
-    fetchInvitations();
-    fetchFollowedEvents();
-    fetchRecentPublic();
-  }, [fetchFilling, fetchUpcoming, fetchGroupActivity, fetchInvitations, fetchFollowedEvents, fetchRecentPublic]);
+    if (initialData) return;
+    void fetchFilling();
+    void fetchUpcoming();
+    void fetchGroupActivity();
+    void fetchInvitations();
+    void fetchFollowedEvents();
+    void fetchRecentPublic();
+  }, [
+    initialData,
+    fetchFilling,
+    fetchUpcoming,
+    fetchGroupActivity,
+    fetchInvitations,
+    fetchFollowedEvents,
+    fetchRecentPublic,
+  ]);
+
+  // Combined Section 3 status: avoid flashing empty during loading or swallowing single-source errors.
+  const hasGroupSectionItems = groupActivity.items.length > 0 || invitations.items.length > 0;
+  const groupSectionBothLoading =
+    (groupActivity.status === 'loading' || invitations.status === 'loading') &&
+    !hasGroupSectionItems &&
+    groupActivity.status !== 'error' &&
+    invitations.status !== 'error';
+
+  const groupSectionHardError =
+    (groupActivity.status === 'error' && invitations.status === 'error') ||
+    (groupActivity.status === 'error' && invitations.status !== 'loading' && invitations.items.length === 0) ||
+    (invitations.status === 'error' && groupActivity.status !== 'loading' && groupActivity.items.length === 0);
+
+  const groupSectionStatus: 'loading' | 'success' | 'error' = groupSectionHardError
+    ? 'error'
+    : groupSectionBothLoading
+      ? 'loading'
+      : 'success';
+
+  const groupSectionErrorMessage =
+    groupActivity.errorMessage ?? invitations.errorMessage ?? 'Could not load this section.';
 
   // Guided empty state check (Req 15.7, 15.8):
   // When all sections have loaded with success and 0 items.
@@ -462,7 +562,7 @@ export function HomeDashboard() {
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {filling.items.map((item) => {
-                  const sealingText = formatSealingCountdown(item.sealing_deadline_at);
+                  const sealingText = formatSealingCountdown(item.sealing_deadline_at, nowMs);
                   const detailHref = item.kind === 'group' ? `/groups/${item.id}` : `/capsules/${item.id}`;
                   return (
                     <li key={item.id}>
@@ -513,7 +613,7 @@ export function HomeDashboard() {
             ) : (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {upcoming.items.map((item) => {
-                  const countdownText = formatOpeningCountdown(item.opens_at);
+                  const countdownText = formatOpeningCountdown(item.opens_at, nowMs);
                   const detailHref = item.kind === 'group' ? `/groups/${item.id}` : `/capsules/${item.id}`;
                   return (
                     <li key={item.id}>
@@ -527,7 +627,7 @@ export function HomeDashboard() {
                             {item.title}
                           </Heading>
                           <Text tone="muted" className="text-xs">
-                            Scheduled: {new Date(item.opens_at).toLocaleDateString()}
+                            Scheduled: {formatHomeDate(item.opens_at, hydrated)}
                           </Text>
                         </div>
                         <div className="flex justify-end pt-2 border-t border-border text-xs">
@@ -549,16 +649,45 @@ export function HomeDashboard() {
             icon="users"
             title="Group Activity and Invitations"
             count={groupActivity.items.length + invitations.items.length}
-            status={groupActivity.status === 'error' && invitations.status === 'error' ? 'error' : 'success'}
-            errorMessage={groupActivity.errorMessage ?? invitations.errorMessage}
+            status={groupSectionStatus}
+            errorMessage={groupSectionErrorMessage}
             onRetry={() => {
-              fetchGroupActivity();
-              fetchInvitations();
+              if (groupActivity.status === 'error' || invitations.status !== 'error') {
+                void fetchGroupActivity();
+              }
+              if (invitations.status === 'error' || groupActivity.status !== 'error') {
+                void fetchInvitations();
+              }
             }}
             hasMore={groupActivity.hasMore}
             onLoadMore={() => fetchGroupActivity(groupActivity.cursor)}
             isLoadingMore={loadingMore.group_activity}
           >
+            {/* Inline partial-source error alerts when one source returned items and the other failed */}
+            {invitations.status === 'error' ? (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-danger/30 bg-surface-alt p-3 text-sm text-text">
+                <div className="flex items-center gap-2">
+                  <Icon name="octagon-alert" className="text-danger shrink-0" />
+                  <span>{invitations.errorMessage ?? 'Could not load invitations.'}</span>
+                </div>
+                <Button variant="secondary" onClick={() => fetchInvitations()}>
+                  Retry
+                </Button>
+              </div>
+            ) : null}
+
+            {groupActivity.status === 'error' ? (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-danger/30 bg-surface-alt p-3 text-sm text-text">
+                <div className="flex items-center gap-2">
+                  <Icon name="octagon-alert" className="text-danger shrink-0" />
+                  <span>{groupActivity.errorMessage ?? 'Could not load group activity.'}</span>
+                </div>
+                <Button variant="secondary" onClick={() => fetchGroupActivity()}>
+                  Retry
+                </Button>
+              </div>
+            ) : null}
+
             {/* Pending Invitations list */}
             {invitations.items.length > 0 ? (
               <div className="flex flex-col gap-2 pb-3 mb-3 border-b border-border">
@@ -584,9 +713,9 @@ export function HomeDashboard() {
               </div>
             ) : null}
 
-            {groupActivity.items.length === 0 && invitations.items.length === 0 ? (
+            {!hasGroupSectionItems ? (
               <p className="py-2 text-sm text-text-muted">No active group capsules or invitations.</p>
-            ) : (
+            ) : groupActivity.items.length > 0 ? (
               <ul className="grid gap-3 sm:grid-cols-2">
                 {groupActivity.items.map((item) => (
                   <li key={item.id}>
@@ -609,7 +738,7 @@ export function HomeDashboard() {
                   </li>
                 ))}
               </ul>
-            )}
+            ) : null}
           </SectionContainer>
 
           {/* Section 4: Followed Event Rooms (Req 15.4, 26.11) */}
@@ -686,7 +815,7 @@ export function HomeDashboard() {
                           {item.title}
                         </Heading>
                         <Text tone="muted" className="text-xs">
-                          Opened: {new Date(item.opens_at).toLocaleDateString()}
+                          Opened: {formatHomeDate(item.opens_at, hydrated)}
                         </Text>
                       </div>
                       <div className="flex justify-end pt-2 border-t border-border text-xs">
