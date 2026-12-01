@@ -2,7 +2,7 @@
 
 **What we thought. What happened. What remains.**
 
-ThenTide is a time-based social archive. People often record memories, predictions, and beliefs only in hindsight, after outcomes are already known. ThenTide preserves what people experienced, thought, expected, and felt in the moment, keeps those records cryptographically and logically sealed until a fixed opening time, and reveals them alongside later evidence, other perspectives, and present-day reflections.
+ThenTide is a time-based social archive. People often record memories, expectations, and beliefs only in hindsight, after outcomes are already known. ThenTide preserves what people experienced, thought, expected, and felt in the moment, keeps those records cryptographically and logically sealed until a fixed opening time, and reveals them alongside later evidence, other perspectives, and present-day reflections.
 
 Built for Kiroween 2026.
 
@@ -12,7 +12,7 @@ Built for Kiroween 2026.
 
 - **Personal Capsules:** Individual time capsules (`PRIVATE` or `PUBLIC_ON_OPENING`) with a configurable filling window (`P7D` or `P30D`) and opening horizon (`P30D`, `P6M`, `P1Y`, `P3Y`, or `P5Y`). Once sealed, contributions are locked until the opening timestamp.
 - **Group Capsules:** Collaborative capsules governed by an immutable **Contract Version** that fixes visibility, allowed contribution types, filling window, sealing deadline, and opening horizon. Invited members accept terms before joining the roster, roster membership snapshots freeze at sealing, and early opening requires unanimous member voting.
-- **Event Rooms:** Shared public rooms anchored to real-world events and structured into derived phases (`BEFORE`, `DURING`, `AFTER`). Participants contribute predictions, live experiences, and post-event reflections, optionally backed by **Source Cards**.
+- **Event Rooms:** Shared public rooms anchored to real-world events and structured into derived phases (`BEFORE`, `DURING`, `AFTER`). Participants contribute expectations, live experiences, and post-event reflections, optionally backed by **Source Cards**.
 - **Timeline:** Chronological feed and capsule views that enforce the sealed barrier before opening and present Then-vs-Now comparisons once opened.
 - **Showcase:** A read-only public exhibition at `/demo/showcase` illustrating sealed vs. opened capsule snapshots, public event records, and Then-vs-Now views without requiring an account.
 - **Interactive Demo Sandbox:** An isolated, temporary 24-hour sandbox started from `/demo` using an anonymous session. Each sandbox clones template data with its own **Demo Clock** so visitors can fast-forward time, test lifecycle transitions, simulate persona invitations/votes, or reset to the template baseline.
@@ -46,10 +46,10 @@ All dependencies use pinned versions (`save-exact=true` in `.npmrc`) with `pnpm-
 - `src/domain/` — Pure TypeScript domain logic (dates, contracts, lifecycle states, validation, permissions, SSRF classification, and property tests) isolated from React, Next.js, and Supabase SDK imports.
 - `src/lib/` — Browser/server Supabase client helpers and error mapping.
 - `proxy.ts` — Request proxy refreshing auth claims and redirecting unauthenticated requests on protected routes to `/sign-in?next=<path>`.
-- `supabase/migrations/` — Version-controlled SQL migrations (`0001` to `0043`).
+- `supabase/migrations/` — Version-controlled SQL migrations (`0001` to `0050`).
 - `supabase/functions/` — Deno Edge Functions (`due-worker`, `keepalive`, `ai-worker`, `fetch-source-metadata`, `finalize-media`, `media-url`).
 - `supabase/seed/` — Canonical events, showcase, and demo template SQL seed scripts.
-- `supabase/tests/database/` — 27 pgTAP database test suites.
+- `supabase/tests/database/` — 31 pgTAP database test suites.
 - `scripts/` — Static hygiene, design token, bundle secret scanning, and migration preflight scripts.
 - `assets/` — Design screen concepts and self-hosted static font files.
 
@@ -102,7 +102,7 @@ Never place server-only credentials (Supabase service-role keys, Turnstile secre
 
 ### Database migrations and seeds
 
-Migrations `0001` through `0043` in [`supabase/migrations/`](./supabase/migrations/) define all schemas, enums, RLS policies, triggers, and RPCs. Seed scripts in [`supabase/seed/`](./supabase/seed/) provision:
+Migrations `0001` through `0050` in [`supabase/migrations/`](./supabase/migrations/) define all schemas, enums, RLS policies, triggers, and RPCs. Seed scripts in [`supabase/seed/`](./supabase/seed/) provision:
 
 - `events.sql` — 5 canonical upcoming public events
 - `showcase.sql` — 3 showcase personas, sealed/opened showcase capsules, contributions, and a Then-vs-Now presentation
@@ -139,15 +139,15 @@ The full `.kiro/` directory is preserved in version control as Kiroween 2026 com
 
 ## Current implementation and deployment status
 
-- **Database:** Migrations `0001`–`0043` are applied to the hosted Supabase development project (`yozyuwvodwltxbzujofh`), with canonical events, showcase records, and the `thentide-v1` demo template seeded.
+- **Database:** Migrations `0001`–`0050` are applied to the hosted Supabase project (`yozyuwvodwltxbzujofh`), with canonical events, showcase records, and the `thentide-v1` demo template seeded.
 - **Verification results:**
   - **Domain unit & property tests:** 69 suites, 830 passed (`pnpm test:domain`)
   - **UI component tests:** 19 suites, 99 passed (`pnpm test:ui`)
-  - **Database pgTAP tests:** 27 suites, 809/809 assertions passed against the hosted development project
+  - **Database pgTAP tests:** 31 suites, 809/809 assertions passed against the hosted project
   - **Static & build checks:** `pnpm typecheck`, `pnpm lint`, `pnpm check`, `pnpm check:secrets-in-bundle`, `pnpm db:migrations:check`, and `pnpm build` passed
 - **Deployment & runtime status:**
-  - **Vercel hosting:** Production web deployment is still pending.
-  - **Scheduled workflows:** GitHub Actions cron schedules in [`.github/workflows/process-due-actions.yml`](./.github/workflows/process-due-actions.yml) and [`.github/workflows/supabase-keepalive.yml`](./.github/workflows/supabase-keepalive.yml) are currently disabled; background scheduling is deferred while manual `workflow_dispatch` triggers remain available. Automated background workers are not actively running.
+  - **Vercel hosting:** Live in production at https://thentide.vercel.app.
+  - **Scheduled workflows:** GitHub Actions workflows in [`.github/workflows/process-due-actions.yml`](./.github/workflows/process-due-actions.yml) and [`.github/workflows/supabase-keepalive.yml`](./.github/workflows/supabase-keepalive.yml) support due-action processing and project keepalive. Capsule opening does not depend on them: it is enforced by the database clock inside PostgreSQL, so sealed capsules open automatically when their opening time arrives.
   - **Feature flags:** AI processing, media uploads, and external URL fetching remain disabled (`AI_ENABLED=false`, `MEDIA_UPLOADS_ENABLED=false`, `EXTERNAL_FETCH_ENABLED=false`).
 
 ---
