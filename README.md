@@ -143,7 +143,7 @@ The full `.kiro/` directory is preserved in version control as Kiroween 2026 com
 - **Verification results:**
   - **Domain unit & property tests:** 69 suites, 830 passed (`pnpm test:domain`)
   - **UI component tests:** 19 suites, 99 passed (`pnpm test:ui`)
-  - **Database pgTAP tests:** 31 suites, 809/809 assertions passed against the hosted project
+  - **Database pgTAP tests:** DEFERRED, not run. The local environment lacks Docker, and no isolated database test environment is currently available. The SQL test suites remain in `supabase/tests/database/`; no database-test pass result is claimed.
   - **Static & build checks:** `pnpm typecheck`, `pnpm lint`, `pnpm check`, `pnpm check:secrets-in-bundle`, `pnpm db:migrations:check`, and `pnpm build` passed
 - **Deployment & runtime status:**
   - **Vercel hosting:** Live in production at https://thentide.vercel.app.
